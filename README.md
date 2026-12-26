@@ -16,6 +16,23 @@ A real-time, mobile-first cricket match centre with AI commentary, zero-hallucin
   - **B2:** Installable offline PWA (`manifest.webmanifest`, `sw.js`, `localStorage` scorecard cache)
   - **B3:** Voice "Ask the Match" via Web Speech API
 
+## Feature Status
+
+| Req | Feature | Status | Notes |
+|-----|---------|--------|-------|
+| **M1** | Auth & server-enforced roles (`fan` / `admin`) | ✅ Complete | `bcryptjs`, JWT Bearer, signup forces `role: "fan"`, `401`/`403` enforced |
+| **M2** | Live feed, monotonic `seq`, accurate scoreboard, `demo` simulator | ✅ Complete | 2.5s cadence, infinite loop (`cycle++`, `seq` never resets), legal-ball overs & fractional RR |
+| **M3** | Realtime WS `< 1 s` (50 clients) & reconnect replay | ✅ Complete | Native `ws`, `REPLAYING → buffer → LIVE`, measured **`max=31ms`**, 0 gaps/dups |
+| **M4** | Locked predictions, no duplicates, `+10`/`+3` scoring, leaderboard | ✅ Complete | Row-locked race-free check (locks on wide at `0.0`), `UNIQUE` DB constraint, idempotent scorer |
+| **M5** | Realtime fan chat, `5/10s` rate limit, AI moderation (`422`) | ✅ Complete | Sliding window (`429` + `Retry-After`), regex + LLM banter-safe moderation |
+| **M6** | Non-blocking commentary + grounded "Ask the match" | ✅ Complete | Viewer-gated async commentary + SQL Fact Pack + `temp=0` + numeric grounding verifier |
+| **M7** | Responsive mobile UI, states, keyboard & screen-reader basics | ✅ Complete | Next.js 15 + Tailwind v4, `aria-live="polite"`, arrow-key tabs, skeletons/offline/error states |
+| **G1** | Scale WS hub across 2 instances with Redis Pub/Sub | ✅ Complete | Verified locally (`21 ms` A → Redis → B) + Lua leader lock |
+| **G2** | AI innings summary with 3 highlights | ✅ Complete | Generated & broadcast at innings end, Zod-enforced 3 highlights |
+| **B1** | Push notifications for wickets | ⏳ Not built | Planned follow-up |
+| **B2** | Offline PWA scorecard | ✅ Complete | `manifest.webmanifest`, `sw.js`, `localStorage` cache |
+| **B3** | Voice "Ask the match" | ✅ Complete | Web Speech API mic input in Ask AI tab |
+
 ## Measured Benchmarks (Local Docker)
 
 | Benchmark | Result | SLA |
@@ -81,10 +98,22 @@ No credit card required for any layer:
 
 > **Demo-day tip:** Render Free sleeps after 15 minutes of inactivity (~30–50s cold start). Hit `GET <api-url>/api/health` once before evaluating or sharing the link.
 
+## AI Usage Log
+
+This project was built solo with **Antigravity (AI pair-programming assistant)** during the Round 2 window, with every architectural decision, code path, and test verified locally:
+
+| Area | How AI Was Used | Human Verification / Engineering Ownership |
+|------|-----------------|--------------------------------------------|
+| **Planning & Docs** | Drafted `docs/01–07` and `ARCHITECTURE.md` | Confirmed \$0 free-tier stack (Groq/OpenRouter/Vercel/Render/Neon) & trade-offs |
+| **Backend (`M1–M6`, `G1–G2`)** | Scaffolded Drizzle schema, Express routes, `ws` hub, AI services | Fixed real-world bugs caught in testing: `dotenv` `override: true` breaking host `PORT`, Groq `gpt-oss-20b` empty output (`reasoning_effort: "low"`), retired OpenRouter model (`openrouter/free`) |
+| **Frontend (`M7`, `B2`, `B3`)** | Built mobile-first Next.js 15 UI, PWA assets, Voice Ask | Fixed React 19 Strict Mode duplicate WS race (`cancelled` flag in `useMatchSocket.ts`) |
+| **Testing & Benchmarks** | Generated Vitest unit tests, 11-check contract suite, 50-client WS & G1 scripts | Executed locally against Docker Postgres & Redis; verified every assertion passes |
+
 ## Architecture & Planning Docs
 
 | # | Document | Purpose |
 |---|----------|---------|
+| — | [ARCHITECTURE.md](./ARCHITECTURE.md) | System diagram, data model, trade-offs, 100k scaling |
 | 01 | [Requirements & Checklist](./docs/01-requirements.md) | M1–M7, G1–G2, Bonus, and API contract reference |
 | 02 | [System Architecture](./docs/02-architecture.md) | Stack, Mermaid diagrams, WS replay protocol, Redis scaling |
 | 03 | [Data Model & API Contract](./docs/03-data-model-and-api.md) | DB schema, cricket math rules, REST & WS specs |
