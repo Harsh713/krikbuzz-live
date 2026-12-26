@@ -1,6 +1,8 @@
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { env } from './config/env.js';
+import { authRouter } from './routes/auth.routes.js';
+import { AppError } from './services/auth.service.js';
 
 export function createApp() {
   const app = express();
@@ -27,6 +29,9 @@ export function createApp() {
     res.status(200).json({ status: 'ok' });
   });
 
+  // Auth routes (M1)
+  app.use('/api/auth', authRouter);
+
   // 404 handler
   app.use((_req: Request, res: Response) => {
     res.status(404).json({ error: 'Not found' });
@@ -34,6 +39,10 @@ export function createApp() {
 
   // Global error handler
   app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+    if (err instanceof AppError) {
+      res.status(err.statusCode).json({ error: err.message });
+      return;
+    }
     console.error('[api] unhandled error:', err.message);
     res.status(500).json({ error: 'Internal server error' });
   });

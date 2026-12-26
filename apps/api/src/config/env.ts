@@ -15,6 +15,9 @@ const envSchema = z.object({
     .min(16, 'JWT_SECRET must be at least 16 characters')
     .default('dev-only-secret-change-in-production-32chars'),
   JWT_EXPIRES_IN: z.string().default('7d'),
+  ADMIN_EMAIL: z.string().email().default('admin@krikbuzz.local'),
+  ADMIN_PASSWORD: z.string().min(6).default('ChangeMe123!'),
+  ADMIN_NAME: z.string().min(1).default('Match Admin'),
   DATABASE_URL: z
     .string()
     .default('postgres://krikbuzz:krikbuzz@localhost:5432/krikbuzz'),

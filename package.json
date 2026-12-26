@@ -17,7 +17,8 @@
     "typecheck": "npm run typecheck -w @krikbuzz/shared && npm run typecheck -w @krikbuzz/api && npm run typecheck -w @krikbuzz/web",
     "test": "npm run test --workspaces --if-present",
     "db:generate": "npm run db:generate -w @krikbuzz/api",
-    "db:push": "npm run db:push -w @krikbuzz/api"
+    "db:push": "npm run db:push -w @krikbuzz/api",
+    "db:seed": "npm run db:seed -w @krikbuzz/api"
   },
   "engines": {
     "node": ">=20.0.0"
