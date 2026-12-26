@@ -2,6 +2,7 @@ import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { env } from './config/env.js';
 import { authRouter } from './routes/auth.routes.js';
+import { matchesRouter } from './routes/matches.routes.js';
 import { AppError } from './services/auth.service.js';
 
 export function createApp() {
@@ -31,6 +32,9 @@ export function createApp() {
 
   // Auth routes (M1)
   app.use('/api/auth', authRouter);
+
+  // Match & ball routes (M2)
+  app.use('/api/matches', matchesRouter);
 
   // 404 handler
   app.use((_req: Request, res: Response) => {

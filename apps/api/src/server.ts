@@ -2,16 +2,21 @@ import http from 'node:http';
 import { createApp } from './app.js';
 import { env } from './config/env.js';
 import { closeDatabase } from './db/index.js';
+import { startDemoSimulator, stopDemoSimulator } from './services/simulator.service.js';
 
 const app = createApp();
 const server = http.createServer(app);
 
 server.listen(env.PORT, () => {
   console.log(`[krikbuzz-api] listening on http://localhost:${env.PORT} (${env.NODE_ENV})`);
+  if (env.SIMULATOR_ENABLED) {
+    void startDemoSimulator();
+  }
 });
 
 async function shutdown(signal: string) {
   console.log(`[krikbuzz-api] ${signal} received, shutting down...`);
+  stopDemoSimulator();
   server.close(async () => {
     await closeDatabase().catch(() => undefined);
     process.exit(0);
