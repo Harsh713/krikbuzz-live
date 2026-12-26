@@ -6,7 +6,7 @@ services:
     runtime: node
     plan: free
     region: singapore
-    buildCommand: npm install && npm run build:shared && npm run build:api
+    buildCommand: npm install --include=dev && npm run build:shared && npm run build:api
     startCommand: npm run db:push -w @krikbuzz/api -- --force && npm run db:seed -w @krikbuzz/api && npm run start -w @krikbuzz/api
     healthCheckPath: /api/health
     envVars:
