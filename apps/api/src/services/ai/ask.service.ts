@@ -63,8 +63,10 @@ export function answerFromFactsDeterministically(
   if (/(top|highest|leading|most).*(scorer|runs|batsman|batter)/.test(q) || /who.*(top scorer|scored.*most)/.test(q)) {
     const top = facts.overallTopScorer;
     if (!top) return buildRefusal();
+    const fourWord = top.fours === 1 ? 'four' : 'fours';
+    const sixWord = top.sixes === 1 ? 'six' : 'sixes';
     return {
-      answer: `${top.player} (${top.team}) is the top scorer with ${top.runs} runs off ${top.ballsFaced} balls (SR ${top.strikeRate}, ${top.fours} fours, ${top.sixes} sixes).`,
+      answer: `${top.player} (${top.team}) is the top scorer with ${top.runs} runs off ${top.ballsFaced} balls (SR ${top.strikeRate}, ${top.fours} ${fourWord}, ${top.sixes} ${sixWord}).`,
       grounded: true,
       refused: false,
       cached: false,

@@ -1,0 +1,34 @@
+# Render Blueprint ($0 Free Tier) — Backend API + WebSocket Hub + Always-Live Simulator
+# Pair with Neon Free (DATABASE_URL), optional Upstash Free (REDIS_URL), and Vercel Free (apps/web).
+services:
+  - type: web
+    name: krikbuzz-live-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install && npm run build:shared && npm run build:api
+    startCommand: npm run db:push -w @krikbuzz/api -- --force && npm run db:seed -w @krikbuzz/api && npm run start -w @krikbuzz/api
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SIMULATOR_ENABLED
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false # Set to your Vercel URL (e.g. https://krikbuzz-live.vercel.app)
+      - key: DATABASE_URL
+        sync: false # Paste your Neon Free connection string
+      - key: REDIS_URL
+        sync: false # Optional: Upstash Free rediss:// URL for G1 horizontal scaling
+      - key: ADMIN_EMAIL
+        value: admin@krikbuzz.local
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false # Optional free tier key
+      - key: GEMINI_API_KEY
+        sync: false # Optional free tier key
+      - key: OPENROUTER_API_KEY
+        sync: false # Optional free tier key

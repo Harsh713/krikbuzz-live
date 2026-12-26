@@ -1,23 +1,93 @@
-# Krikbuzz Live — Project Documentation
+# Krikbuzz Live
 
-Real-time cricket match centre with AI commentary, grounded match Q&A, over-by-over predictions, live leaderboard, and moderated fan chat.
+A real-time, mobile-first cricket match centre with AI commentary, zero-hallucination match Q&A, over-by-over predictions, live leaderboard, and moderated fan chat.
 
-> **Status:** Phase 0 in progress — \$0 stack confirmed (Vercel Free + Render/Koyeb Free + Neon Free + Upstash Free + Groq/Gemini/OpenRouter free fallback chain).
+## Highlights
 
-## Planning Docs Index
+- **Sub-second Realtime (`M3`):** Native `ws` hub (`/ws?matchId=<id>&since=<seq>`) with gapless `REPLAYING → buffer → drain (seq > lastSentSeq) → LIVE` replay.
+- **Always-Live `demo` Simulator (`M2`):** Bowls a realistic delivery every 2.5 seconds forever, incrementing `cycle` on reset while keeping `seq` strictly monotonic so reconnecting fans never miss balls.
+- **Cricket-Accurate Engine (`M2`):** Legal balls vs wides/no-balls/byes/leg-byes, fractional run rate (`legalBalls / 6`), and unit-tested scoring helpers in `@krikbuzz/shared`.
+- **Race-Free Predictions (`M4`):** Match-row locking prevents locking races (even on a wide at `0.0`), DB unique constraint blocks double predictions (`409`), idempotent scoring (`+10` exact / `+3` adjacent).
+- **Moderated Fan Chat (`M5`):** Sliding-window rate limit (5 msgs / 10s → `429` + `Retry-After`) + two-stage moderation (deterministic filter + LLM classifier allowing sports banter, blocking abuse with `422`).
+- **Grounded AI (`M6`):** Non-blocking ball commentary + **3-layer zero-hallucination Ask the Match** (SQL Fact Pack + `temperature: 0` + numeric grounding verifier) with free-tier fallback chain (`Groq → Gemini → OpenRouter → deterministic templates`).
+- **Good-to-Have & Bonus:**
+  - **G1:** Horizontal WS scaling across 2 instances via Redis Pub/Sub + atomic Lua simulator leader lock
+  - **G2:** AI innings summary with **3 grounded highlights** at innings end
+  - **B2:** Installable offline PWA (`manifest.webmanifest`, `sw.js`, `localStorage` scorecard cache)
+  - **B3:** Voice "Ask the Match" via Web Speech API
+
+## Measured Benchmarks (Local Docker)
+
+| Benchmark | Result | SLA |
+|-----------|--------|-----|
+| 50 concurrent WS clients live fan-out (150 deliveries) | `min=13ms` · `p50=14ms` · `p95=31ms` · **`max=31ms`** | `< 1,000 ms` |
+| Reconnect replay (10 dropped clients, 3 missed + 1 live) | **0 gaps, 0 duplicates** | 0 gaps / dups |
+| G1 cross-instance (`A:4101 → Redis → B:4102`) | **`21 ms`** | `< 1,000 ms` |
+
+## Local Quick Start
+
+> **Windows PowerShell tip:** If `npm.ps1` is blocked by execution policy, use `npm.cmd` (or run from Git Bash / CMD).
+
+```bash
+# 1. Start PostgreSQL 16 + Redis 7
+docker compose up -d
+
+# 2. Configure environment
+cp .env.example .env
+
+# 3. Install & build
+npm install
+npm run build
+
+# 4. Push schema & seed admin + demo match
+npm run db:push
+npm run db:seed
+
+# 5. Start API (http://localhost:4000) and Web (http://localhost:3000)
+npm run dev:api
+# In a second terminal:
+npm run dev:web
+```
+
+Seeded admin account (configurable in `.env`): `admin@krikbuzz.local` / `ChangeMe123!`.
+
+## Running Tests & Benchmarks
+
+```bash
+# Unit tests (cricket math & scoring)
+npm test
+
+# Full evaluator API + WS contract suite (with API running)
+npm run test:contract
+
+# 50-client WS latency & reconnect replay benchmark
+npm run test:ws
+
+# G1 2-instance Redis Pub/Sub verification
+npm run test:g1
+```
+
+## \$0 Free-Tier Deployment Guide
+
+No credit card required for any layer:
+
+| Layer | Service | Config |
+|-------|---------|--------|
+| **PostgreSQL** | [Neon Free](https://neon.tech) | Copy `DATABASE_URL` (0.5 GB, no 30-day expiry) |
+| **Redis (optional / G1)** | [Upstash Free](https://upstash.com) | Copy `rediss://` URL as `REDIS_URL` (500k cmds/mo) |
+| **Backend (`apps/api` + WS)** | [Render Free](https://render.com) or Koyeb Free | Blueprint included in [`render.yaml`](./render.yaml) |
+| **Frontend (`apps/web`)** | [Vercel Free](https://vercel.com) | Set Root Directory to `apps/web` (uses [`apps/web/vercel.json`](./apps/web/vercel.json)); set `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_WS_URL` (`wss://...`) |
+| **LLM Keys (optional)** | Groq / Gemini AI Studio / OpenRouter | Free tiers work in fallback order; app also runs cleanly on deterministic grounded fallbacks if unset |
+
+> **Demo-day tip:** Render Free sleeps after 15 minutes of inactivity (~30–50s cold start). Hit `GET <api-url>/api/health` once before evaluating or sharing the link.
+
+## Architecture & Planning Docs
 
 | # | Document | Purpose |
 |---|----------|---------|
-| 01 | [Requirements & Checklist](./docs/01-requirements.md) | M1–M7, G1–G2, Bonus, API contract, and evaluation point breakdown |
-| 02 | [System Architecture](./docs/02-architecture.md) | Stack decision, Mermaid diagrams, WS replay protocol, Redis scaling |
-| 03 | [Data Model & API Contract](./docs/03-data-model-and-api.md) | DB schema, cricket math rules, exact REST & WebSocket contracts |
-| 04 | [AI Design & Guardrails](./docs/04-ai-design-and-guardrails.md) | Non-blocking commentary, grounded Ask-the-Match, HTTP 422 moderation |
-| 05 | [Implementation Roadmap](./docs/05-implementation-roadmap.md) | Step-by-step build phases, commit milestones, test & deploy plan |
-| 06 | [Walkthrough Prep](./docs/06-walkthrough-prep.md) | Answers to the 3 evaluation walkthrough questions & edge-case notes |
-
-## Quick Start Checklist (Before Coding)
-
-1. Confirm tech stack (Frontend, Backend, Database, LLM provider)
-2. Decide which Good-to-Have (G1, G2) and Bonus items to target
-3. Obtain an LLM API key (e.g., Gemini, Groq, or OpenRouter)
-4. Start Phase 0 in [`docs/05-implementation-roadmap.md`](./docs/05-implementation-roadmap.md)
+| 01 | [Requirements & Checklist](./docs/01-requirements.md) | M1–M7, G1–G2, Bonus, and API contract reference |
+| 02 | [System Architecture](./docs/02-architecture.md) | Stack, Mermaid diagrams, WS replay protocol, Redis scaling |
+| 03 | [Data Model & API Contract](./docs/03-data-model-and-api.md) | DB schema, cricket math rules, REST & WS specs |
+| 04 | [AI Design & Guardrails](./docs/04-ai-design-and-guardrails.md) | Non-blocking commentary, zero-hallucination Ask, `422` moderation |
+| 05 | [Implementation Roadmap](./docs/05-implementation-roadmap.md) | Build phases 0–8 & deploy guide |
+| 06 | [Walkthrough Prep](./docs/06-walkthrough-prep.md) | Answers to the 3 evaluation walkthrough questions |
