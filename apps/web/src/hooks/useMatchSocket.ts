@@ -48,7 +48,6 @@ export function useMatchSocket(matchId: string) {
   const activeWsRef = useRef<WebSocket | null>(null);
   const reconnectAttemptRef = useRef<number>(0);
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const unmountedRef = useRef<boolean>(false);
 
   const persistCache = useCallback(
     (nextMatch: MatchSummary | null, sortedBalls: BallEvent[]) => {
@@ -133,7 +132,9 @@ export function useMatchSocket(matchId: string) {
   }, [matchId]);
 
   useEffect(() => {
-    unmountedRef.current = false;
+    // Per-effect cancellation flag prevents React Strict Mode double-mount race conditions
+    // (a shared ref gets flipped back to false by mount #2 before mount #1's hydrate().then() fires!)
+    let cancelled = false;
 
     // 1. Hydrate from offline localStorage cache immediately (Bonus B2!)
     try {
@@ -169,7 +170,7 @@ export function useMatchSocket(matchId: string) {
           api.getSummaries(matchId),
         ]);
 
-        if (unmountedRef.current) return;
+        if (cancelled) return;
 
         currentCycleRef.current = detail.match.currentCycle;
         ballsMapRef.current.clear();
@@ -190,26 +191,27 @@ export function useMatchSocket(matchId: string) {
         persistCache(detail.match, sorted);
         setError(null);
       } catch (err) {
-        if (!unmountedRef.current) {
+        if (!cancelled) {
           setError(
             err instanceof Error ? err.message : 'Unable to reach Krikbuzz Live server.',
           );
         }
       } finally {
-        if (!unmountedRef.current) setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     const connectWs = () => {
-      if (unmountedRef.current) return;
+      if (cancelled) return;
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
         setConnectionState('offline');
         return;
       }
 
       if (activeWsRef.current) {
-        activeWsRef.current.close();
+        const prev = activeWsRef.current;
         activeWsRef.current = null;
+        prev.close();
       }
 
       const since = lastSeqRef.current;
@@ -219,13 +221,13 @@ export function useMatchSocket(matchId: string) {
       activeWsRef.current = ws;
 
       ws.onopen = () => {
-        if (unmountedRef.current) return;
+        if (cancelled || activeWsRef.current !== ws) return;
         reconnectAttemptRef.current = 0;
         setConnectionState('live');
       };
 
       ws.onmessage = (event) => {
-        if (unmountedRef.current) return;
+        if (cancelled || activeWsRef.current !== ws) return;
         let msg: WsServerMessage;
         try {
           msg = JSON.parse(String(event.data)) as WsServerMessage;
@@ -310,7 +312,7 @@ export function useMatchSocket(matchId: string) {
       };
 
       ws.onclose = () => {
-        if (unmountedRef.current) return;
+        if (cancelled || activeWsRef.current !== ws) return;
         activeWsRef.current = null;
         if (typeof navigator !== 'undefined' && !navigator.onLine) {
           setConnectionState('offline');
@@ -324,6 +326,7 @@ export function useMatchSocket(matchId: string) {
       };
 
       ws.onerror = () => {
+        if (cancelled || activeWsRef.current !== ws) return;
         ws.close();
       };
     };
@@ -343,15 +346,17 @@ export function useMatchSocket(matchId: string) {
     window.addEventListener('offline', handleOffline);
 
     void hydrate().then(() => {
-      if (!unmountedRef.current) connectWs();
+      if (!cancelled) connectWs();
     });
 
     return () => {
-      unmountedRef.current = true;
+      cancelled = true;
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
       if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
-      activeWsRef.current?.close();
+      const ws = activeWsRef.current;
+      activeWsRef.current = null;
+      ws?.close();
     };
   }, [matchId, applyBall, healGap, persistCache, refreshMatchMeta]);
 
