@@ -2,6 +2,7 @@ import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { env } from './config/env.js';
 import { authRouter } from './routes/auth.routes.js';
+import { chatRouter } from './routes/chat.routes.js';
 import { matchesRouter } from './routes/matches.routes.js';
 import { predictionsRouter } from './routes/predictions.routes.js';
 import { AppError } from './services/auth.service.js';
@@ -39,6 +40,9 @@ export function createApp() {
 
   // Predictions & leaderboard routes (M4)
   app.use('/api/matches/:id', predictionsRouter);
+
+  // Fan chat routes (M5)
+  app.use('/api/matches/:id', chatRouter);
 
   // 404 handler
   app.use((_req: Request, res: Response) => {
