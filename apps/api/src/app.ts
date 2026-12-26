@@ -28,6 +28,21 @@ export function createApp() {
 
   app.use(express.json({ limit: '64kb' }));
 
+  // Friendly root landing for browser visits to the API host
+  app.get('/', (_req: Request, res: Response) => {
+    res.status(200).json({
+      service: 'Krikbuzz Live API',
+      status: 'ok',
+      webClient: env.CORS_ORIGIN.split(',')[0]?.trim() || 'http://localhost:3000',
+      endpoints: {
+        health: '/api/health',
+        matches: '/api/matches',
+        demoBalls: '/api/matches/demo/balls?since=0',
+        websocket: '/ws?matchId=demo&since=0',
+      },
+    });
+  });
+
   // Required contract endpoint
   app.get('/api/health', (_req: Request, res: Response) => {
     res.status(200).json({ status: 'ok' });
