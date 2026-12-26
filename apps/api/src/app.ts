@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { env } from './config/env.js';
+import { aiRouter } from './routes/ai.routes.js';
 import { authRouter } from './routes/auth.routes.js';
 import { chatRouter } from './routes/chat.routes.js';
 import { matchesRouter } from './routes/matches.routes.js';
@@ -43,6 +44,9 @@ export function createApp() {
 
   // Fan chat routes (M5)
   app.use('/api/matches/:id', chatRouter);
+
+  // AI Q&A, innings summaries, and scorecard routes (M6 + G2)
+  app.use('/api/matches/:id', aiRouter);
 
   // 404 handler
   app.use((_req: Request, res: Response) => {

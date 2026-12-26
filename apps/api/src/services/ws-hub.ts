@@ -1,6 +1,8 @@
 import type { IncomingMessage, Server as HttpServer } from 'node:http';
 import { WebSocket, WebSocketServer } from 'ws';
 import type { WsServerMessage } from '@krikbuzz/shared';
+import { generateAndPublishCommentary } from './ai/commentary.service.js';
+import { generateAndPublishInningsSummary } from './ai/summary.service.js';
 import { getBallsSince, getMatchStatus, onBallRecorded } from './match.service.js';
 import { scoreOver } from './predictions.service.js';
 import { pubsub } from './pubsub.js';
@@ -254,6 +256,24 @@ export function attachWebSocketHub(server: HttpServer): void {
         .catch((err) => {
           console.error('[predictions] auto-score failed:', err instanceof Error ? err.message : err);
         });
+    }
+
+    // Async non-blocking commentary (M6a) — fires strictly AFTER live ball publish!
+    void generateAndPublishCommentary(result.ball, getConnectedClientCount(matchId)).catch(
+      (err) => {
+        console.error('[commentary] async generation failed:', err instanceof Error ? err.message : err);
+      },
+    );
+
+    // G2: Async innings summary with 3 grounded highlights when innings ends
+    if (result.inningsEnded !== null) {
+      void generateAndPublishInningsSummary(
+        matchId,
+        result.ball.cycle,
+        result.inningsEnded,
+      ).catch((err) => {
+        console.error('[summary] async generation failed:', err instanceof Error ? err.message : err);
+      });
     }
   });
 
