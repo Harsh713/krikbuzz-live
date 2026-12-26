@@ -91,3 +91,4 @@ No credit card required for any layer:
 | 04 | [AI Design & Guardrails](./docs/04-ai-design-and-guardrails.md) | Non-blocking commentary, zero-hallucination Ask, `422` moderation |
 | 05 | [Implementation Roadmap](./docs/05-implementation-roadmap.md) | Build phases 0–8 & deploy guide |
 | 06 | [Walkthrough Prep](./docs/06-walkthrough-prep.md) | Answers to the 3 evaluation walkthrough questions |
+| 07 | [Status & Next Steps](./docs/07-status-and-next-steps.md) | What's done so far & your exact action checklist |
