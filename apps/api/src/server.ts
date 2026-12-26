@@ -3,9 +3,11 @@ import { createApp } from './app.js';
 import { env } from './config/env.js';
 import { closeDatabase } from './db/index.js';
 import { startDemoSimulator, stopDemoSimulator } from './services/simulator.service.js';
+import { attachWebSocketHub, closeWebSocketHub } from './services/ws-hub.js';
 
 const app = createApp();
 const server = http.createServer(app);
+attachWebSocketHub(server);
 
 server.listen(env.PORT, () => {
   console.log(`[krikbuzz-api] listening on http://localhost:${env.PORT} (${env.NODE_ENV})`);
@@ -17,6 +19,7 @@ server.listen(env.PORT, () => {
 async function shutdown(signal: string) {
   console.log(`[krikbuzz-api] ${signal} received, shutting down...`);
   stopDemoSimulator();
+  await closeWebSocketHub().catch(() => undefined);
   server.close(async () => {
     await closeDatabase().catch(() => undefined);
     process.exit(0);

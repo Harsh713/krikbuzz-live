@@ -2,9 +2,9 @@ import dotenv from 'dotenv';
 import path from 'node:path';
 import { z } from 'zod';
 
-// Load root .env first, then allow apps/api/.env to override
+// Load local .env files without overriding host-injected environment variables (e.g. Render/Railway PORT)
+dotenv.config();
 dotenv.config({ path: path.resolve(process.cwd(), '../../.env') });
-dotenv.config({ override: true });
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
