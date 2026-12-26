@@ -3,6 +3,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { env } from './config/env.js';
 import { authRouter } from './routes/auth.routes.js';
 import { matchesRouter } from './routes/matches.routes.js';
+import { predictionsRouter } from './routes/predictions.routes.js';
 import { AppError } from './services/auth.service.js';
 
 export function createApp() {
@@ -35,6 +36,9 @@ export function createApp() {
 
   // Match & ball routes (M2)
   app.use('/api/matches', matchesRouter);
+
+  // Predictions & leaderboard routes (M4)
+  app.use('/api/matches/:id', predictionsRouter);
 
   // 404 handler
   app.use((_req: Request, res: Response) => {

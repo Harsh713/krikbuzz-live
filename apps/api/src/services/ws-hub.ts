@@ -2,6 +2,7 @@ import type { IncomingMessage, Server as HttpServer } from 'node:http';
 import { WebSocket, WebSocketServer } from 'ws';
 import type { WsServerMessage } from '@krikbuzz/shared';
 import { getBallsSince, getMatchStatus, onBallRecorded } from './match.service.js';
+import { scoreOver } from './predictions.service.js';
 import { pubsub } from './pubsub.js';
 
 interface BufferedFrame {
@@ -229,6 +230,31 @@ export function attachWebSocketHub(server: HttpServer): void {
       });
     }
     void pubsub.publish(matchId, result.ball);
+
+    // Score predictions automatically when an over finishes (or innings ends mid-over)
+    const overToScore =
+      result.completedOver ??
+      (result.inningsEnded !== null
+        ? { innings: result.inningsEnded, over: result.ball.over }
+        : null);
+
+    if (overToScore) {
+      void scoreOver(matchId, result.ball.cycle, overToScore.innings, overToScore.over)
+        .then((scored) =>
+          pubsub.publish(matchId, {
+            type: 'leaderboard_update',
+            matchId,
+            innings: scored.innings,
+            over: scored.over,
+            actualRuns: scored.actualRuns,
+            actualBucket: scored.actualBucket,
+            leaderboard: scored.leaderboard,
+          }),
+        )
+        .catch((err) => {
+          console.error('[predictions] auto-score failed:', err instanceof Error ? err.message : err);
+        });
+    }
   });
 
   // Ping/pong keep-alive & zombie socket cleanup
