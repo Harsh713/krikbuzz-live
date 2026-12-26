@@ -27,7 +27,7 @@ const envSchema = z.object({
   GEMINI_API_KEY: z.string().optional().transform((v) => (v && v.trim() !== '' ? v.trim() : undefined)),
   GEMINI_MODEL: z.string().default('gemini-2.0-flash'),
   OPENROUTER_API_KEY: z.string().optional().transform((v) => (v && v.trim() !== '' ? v.trim() : undefined)),
-  OPENROUTER_MODEL: z.string().default('meta-llama/llama-3.3-70b-instruct:free'),
+  OPENROUTER_MODEL: z.string().default('openrouter/free'),
   MODERATION_FAIL_CLOSED: z
     .string()
     .optional()
