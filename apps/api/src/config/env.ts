@@ -1,0 +1,40 @@
+import dotenv from 'dotenv';
+import path from 'node:path';
+import { z } from 'zod';
+
+// Load root .env first, then allow apps/api/.env to override
+dotenv.config({ path: path.resolve(process.cwd(), '../../.env') });
+dotenv.config({ override: true });
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().positive().default(4000),
+  CORS_ORIGIN: z.string().default('http://localhost:3000'),
+  JWT_SECRET: z
+    .string()
+    .min(16, 'JWT_SECRET must be at least 16 characters')
+    .default('dev-only-secret-change-in-production-32chars'),
+  JWT_EXPIRES_IN: z.string().default('7d'),
+  DATABASE_URL: z
+    .string()
+    .default('postgres://krikbuzz:krikbuzz@localhost:5432/krikbuzz'),
+  REDIS_URL: z.string().optional().transform((v) => (v && v.trim() !== '' ? v.trim() : undefined)),
+  GROQ_API_KEY: z.string().optional().transform((v) => (v && v.trim() !== '' ? v.trim() : undefined)),
+  GROQ_MODEL: z.string().default('openai/gpt-oss-20b'),
+  GEMINI_API_KEY: z.string().optional().transform((v) => (v && v.trim() !== '' ? v.trim() : undefined)),
+  GEMINI_MODEL: z.string().default('gemini-2.0-flash'),
+  OPENROUTER_API_KEY: z.string().optional().transform((v) => (v && v.trim() !== '' ? v.trim() : undefined)),
+  OPENROUTER_MODEL: z.string().default('meta-llama/llama-3.3-70b-instruct:free'),
+  MODERATION_FAIL_CLOSED: z
+    .string()
+    .optional()
+    .transform((v) => v === 'true'),
+});
+
+const parsed = envSchema.safeParse(process.env);
+if (!parsed.success) {
+  console.error('Invalid environment configuration:', parsed.error.flatten().fieldErrors);
+  process.exit(1);
+}
+
+export const env = parsed.data;

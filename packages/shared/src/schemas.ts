@@ -1,0 +1,146 @@
+import { z } from 'zod';
+import {
+  EXTRA_TYPES,
+  PREDICTION_BUCKETS,
+  USER_ROLES,
+  WICKET_TYPES,
+} from './constants.js';
+
+// --- Auth ---
+export const signupSchema = z.object({
+  email: z.string().trim().email().max(255),
+  password: z.string().min(6).max(128),
+  name: z.string().trim().min(1).max(80),
+});
+
+export const loginSchema = z.object({
+  email: z.string().trim().email(),
+  password: z.string().min(1).max(128),
+});
+
+export const publicUserSchema = z.object({
+  id: z.string().uuid(),
+  email: z.string().email(),
+  name: z.string(),
+  role: z.enum(USER_ROLES),
+});
+
+// --- Scoreboard & Ball ---
+export const scoreboardSchema = z.object({
+  runs: z.number().int().nonnegative(),
+  wickets: z.number().int().min(0).max(10),
+  legalBalls: z.number().int().nonnegative(),
+  overs: z.string(),
+  runRate: z.number().nonnegative(),
+});
+
+export const ballEventSchema = z.object({
+  type: z.literal('ball'),
+  seq: z.number().int().positive(),
+  matchId: z.string(),
+  cycle: z.number().int().positive(),
+  innings: z.union([z.literal(1), z.literal(2)]),
+  over: z.number().int().positive(),
+  ballInOver: z.number().int().min(0).max(6),
+  overLabel: z.string(),
+  batter: z.string(),
+  bowler: z.string(),
+  runsBatter: z.number().int().nonnegative(),
+  runsExtras: z.number().int().nonnegative(),
+  runsTotal: z.number().int().nonnegative(),
+  extraType: z.enum(EXTRA_TYPES).nullable(),
+  isLegal: z.boolean(),
+  isWicket: z.boolean(),
+  wicketType: z.enum(WICKET_TYPES).nullable(),
+  dismissedPlayer: z.string().nullable(),
+  commentary: z.string().nullable(),
+  scoreboard: scoreboardSchema,
+  timestamp: z.string(),
+});
+
+// --- Predictions ---
+export const createPredictionSchema = z.object({
+  innings: z.union([z.literal(1), z.literal(2)]),
+  over: z.number().int().positive(),
+  bucket: z.enum(PREDICTION_BUCKETS),
+});
+
+export const leaderboardEntrySchema = z.object({
+  rank: z.number().int().positive(),
+  userId: z.string().uuid(),
+  name: z.string(),
+  points: z.number().int().nonnegative(),
+  predictionsCount: z.number().int().nonnegative(),
+  exactHits: z.number().int().nonnegative(),
+});
+
+// --- Chat ---
+export const createChatSchema = z.object({
+  text: z.string().trim().min(1, 'Message cannot be empty').max(280, 'Message too long (max 280 chars)'),
+});
+
+export const chatMessageSchema = z.object({
+  id: z.string().uuid(),
+  matchId: z.string(),
+  userId: z.string().uuid(),
+  userName: z.string(),
+  text: z.string(),
+  createdAt: z.string(),
+});
+
+// --- Ask the Match ---
+export const askSchema = z.object({
+  question: z.string().trim().min(2).max(300),
+});
+
+// --- Admin Simulate ---
+export const simulateSchema = z
+  .object({
+    outcome: z
+      .enum(['0', '1', '2', '3', '4', '6', 'wicket', 'wide', 'no_ball', 'bye', 'leg_bye'])
+      .optional(),
+  })
+  .optional();
+
+// --- WebSocket Server -> Client Messages ---
+export const wsServerMessageSchema = z.discriminatedUnion('type', [
+  ballEventSchema,
+  z.object({
+    type: z.literal('commentary'),
+    matchId: z.string(),
+    seq: z.number().int().positive(),
+    commentary: z.string(),
+  }),
+  z.object({
+    type: z.literal('chat'),
+    matchId: z.string(),
+    message: chatMessageSchema,
+  }),
+  z.object({
+    type: z.literal('leaderboard_update'),
+    matchId: z.string(),
+    innings: z.union([z.literal(1), z.literal(2)]),
+    over: z.number().int().positive(),
+    actualRuns: z.number().int().nonnegative(),
+    actualBucket: z.enum(PREDICTION_BUCKETS),
+    leaderboard: z.array(leaderboardEntrySchema),
+  }),
+  z.object({
+    type: z.literal('innings_summary'),
+    matchId: z.string(),
+    cycle: z.number().int().positive(),
+    innings: z.union([z.literal(1), z.literal(2)]),
+    summary: z.string(),
+    highlights: z.tuple([z.string(), z.string(), z.string()]),
+  }),
+  z.object({
+    type: z.literal('match_reset'),
+    matchId: z.string(),
+    newCycle: z.number().int().positive(),
+  }),
+  z.object({
+    type: z.literal('error'),
+    code: z.string(),
+    message: z.string(),
+  }),
+]);
