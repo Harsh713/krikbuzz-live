@@ -42,6 +42,25 @@ async function callOpenAiCompatible(
 ): Promise<LlmCallResult | null> {
   if (isCoolingDown(provider)) return null;
 
+  const isGroqReasoning = provider === 'groq' && /gpt-oss/i.test(model);
+  const maxTokens = isGroqReasoning
+    ? Math.max(req.maxTokens ?? 250, 220)
+    : (req.maxTokens ?? 250);
+
+  const payload: Record<string, unknown> = {
+    model,
+    temperature: req.temperature ?? 0.2,
+    max_tokens: maxTokens,
+    messages: [
+      { role: 'system', content: req.system },
+      { role: 'user', content: req.prompt },
+    ],
+  };
+  if (isGroqReasoning) {
+    // Prevent gpt-oss reasoning models from spending all tokens on hidden reasoning and returning empty content
+    payload.reasoning_effort = 'low';
+  }
+
   const res = await fetch(endpoint, {
     method: 'POST',
     headers: {
@@ -49,15 +68,7 @@ async function callOpenAiCompatible(
       authorization: `Bearer ${apiKey}`,
       ...extraHeaders,
     },
-    body: JSON.stringify({
-      model,
-      temperature: req.temperature ?? 0.2,
-      max_tokens: req.maxTokens ?? 250,
-      messages: [
-        { role: 'system', content: req.system },
-        { role: 'user', content: req.prompt },
-      ],
-    }),
+    body: JSON.stringify(payload),
     signal: AbortSignal.timeout(req.timeoutMs ?? 5000),
   });
 
