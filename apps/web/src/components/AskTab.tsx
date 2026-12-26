@@ -25,13 +25,21 @@ const SUGGESTIONS = [
   'What is the weather in Mumbai?',
 ];
 
+interface SpeechRecognitionResultEvent {
+  results: ArrayLike<{
+    isFinal?: boolean;
+    0?: { transcript?: string };
+  }>;
+}
+
 interface SpeechRecognitionInstance {
   lang: string;
   interimResults: boolean;
+  continuous: boolean;
   maxAlternatives: number;
   start: () => void;
   stop: () => void;
-  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onresult: ((event: SpeechRecognitionResultEvent) => void) | null;
   onerror: (() => void) | null;
   onend: (() => void) | null;
 }
@@ -45,6 +53,8 @@ export function AskTab({ matchId, token }: Props) {
   const [listening, setListening] = useState(false);
   const [voiceNote, setVoiceNote] = useState<string | null>(null);
   const recRef = useRef<SpeechRecognitionInstance | null>(null);
+  const transcriptRef = useRef('');
+  const submittedRef = useRef(false);
 
   async function submitQuestion(qText: string) {
     const trimmed = qText.trim();
@@ -81,11 +91,23 @@ export function AskTab({ matchId, token }: Props) {
     void submitQuestion(question);
   }
 
+  function finishVoiceAndSubmit() {
+    setListening(false);
+    setVoiceNote(null);
+    const finalText = transcriptRef.current.trim();
+    transcriptRef.current = '';
+    if (finalText.length >= 2 && !submittedRef.current) {
+      submittedRef.current = true;
+      setQuestion(finalText);
+      void submitQuestion(finalText);
+    }
+  }
+
   function handleVoiceToggle() {
     setVoiceNote(null);
     if (listening) {
+      // Stop recording — onend will submit the completed transcript once!
       recRef.current?.stop();
-      setListening(false);
       return;
     }
 
@@ -102,24 +124,38 @@ export function AskTab({ matchId, token }: Props) {
     try {
       const rec = new Ctor();
       rec.lang = 'en-IN';
-      rec.interimResults = false;
+      rec.interimResults = true;
+      rec.continuous = false;
       rec.maxAlternatives = 1;
+      transcriptRef.current = '';
+      submittedRef.current = false;
+
       rec.onresult = (event) => {
-        const transcript = event.results?.[0]?.[0]?.transcript?.trim();
-        if (transcript) {
-          setQuestion(transcript);
-          void submitQuestion(transcript);
+        // Combine all recognized segments into the input box WITHOUT calling the API mid-sentence!
+        let combined = '';
+        for (let i = 0; i < event.results.length; i++) {
+          const piece = event.results[i]?.[0]?.transcript ?? '';
+          if (piece) combined += piece;
         }
+        const cleaned = combined.trim();
+        transcriptRef.current = cleaned;
+        setQuestion(cleaned);
       };
+
       rec.onerror = () => {
+        transcriptRef.current = '';
+        submittedRef.current = true;
         setVoiceNote('Could not capture voice input. Check microphone permissions.');
         setListening(false);
       };
+
       rec.onend = () => {
-        setListening(false);
+        finishVoiceAndSubmit();
       };
+
       recRef.current = rec;
       setListening(true);
+      setVoiceNote('Listening... speak your question, then pause or tap Stop.');
       rec.start();
     } catch {
       setVoiceNote('Could not start voice recognition.');

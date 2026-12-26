@@ -19,7 +19,7 @@ const OUT_OF_SCOPE_PATTERNS: RegExp[] = [
   /\b(weather|rain|temperature|humidity|forecast)\b/i,
   /\b(pitch report|dew factor|stadium capacity|crowd size|ticket price)\b/i,
   /\b(who will win|predict.*winner|chances of winning|win probability|odds)\b/i,
-  /\b(career|world cup|ipl|test match|odi|net worth|age|birthday|wife|salary|height|biography|history)\b/i,
+  /\b(centur(?:y|ies)|hundreds|fifties|half[- ]centur(?:y|ies)|all[- ]time|international|t20i|career|world cup|ipl|test match|odi|net worth|age|birthday|wife|salary|height|biography|history|total matches|matches played)\b/i,
   /\b(pm|president|stock|bitcoin|recipe|movie|capital of|prime minister)\b/i,
 ];
 
@@ -230,8 +230,11 @@ export function answerFromFactsDeterministically(
     };
   }
 
-  // Score / overs
-  if (/\b(score|runs|wickets|overs|how many)\b/.test(q)) {
+  // Score / overs (never match generic "how many ..." questions unrelated to this match!)
+  if (
+    /\b(current score|what is the score|team score|score now|score|overs bowled)\b/.test(q) ||
+    /\bhow many (runs|wickets|overs|balls|fours|sixes)\b/.test(q)
+  ) {
     return {
       answer: `${currentInnings.team} are ${currentInnings.runs}/${currentInnings.wickets} in ${currentInnings.overs} overs (run rate ${currentInnings.runRate}) in innings ${currentInnings.innings}.`,
       grounded: true,
