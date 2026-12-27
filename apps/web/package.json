@@ -9,7 +9,10 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@astryxdesign/core": "^0.7.36",
+    "@astryxdesign/theme-neutral": "^0.7.36",
     "@krikbuzz/shared": "*",
+    "@stylexjs/stylex": "^0.19.2",
     "next": "^15.2.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

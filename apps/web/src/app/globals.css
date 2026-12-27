@@ -2,9 +2,89 @@
 
 :root {
   color-scheme: dark;
+
+  /* Hallmark root tokens — pure neutral obsidian, zero blue-slate glow */
+  --kb-bg: #0a0a0b;
+  --kb-surface: #111113;
+  --kb-surface-elevated: #18181b;
+  --kb-surface-hover: #1e1e22;
+
+  /* Hairlines */
+  --kb-border: rgba(255, 255, 255, 0.08);
+  --kb-border-strong: rgba(255, 255, 255, 0.16);
+
+  /* Ink */
+  --kb-text: #fafafa;
+  --kb-text-secondary: #a1a1aa;
+  --kb-text-muted: #71717a;
+
+  /* Single restrained brand accent (turf emerald) */
+  --kb-accent: #10b981;
+  --kb-accent-hover: #34d399;
+  --kb-accent-soft: rgba(16, 185, 129, 0.12);
+  --kb-accent-fg: #04140e;
+
+  /* Semantic tokens — reserved strictly for ball outcomes & form alerts */
+  --kb-four: #3b82f6;
+  --kb-four-soft: rgba(59, 130, 246, 0.14);
+  --kb-six: #10b981;
+  --kb-six-soft: rgba(16, 185, 129, 0.16);
+  --kb-wicket: #ef4444;
+  --kb-wicket-soft: rgba(239, 68, 68, 0.16);
+  --kb-extra: #d97706;
+  --kb-extra-soft: rgba(217, 119, 6, 0.14);
+
+  /* Radii */
+  --kb-radius-sm: 6px;
+  --kb-radius-md: 10px;
+  --kb-radius-lg: 14px;
 }
 
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html,
 body {
-  background-color: #060a14;
-  color: #f8fafc;
+  background-color: var(--kb-bg);
+  color: var(--kb-text);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle custom scrollbars for chat & tables */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+@keyframes kb-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kb-enter {
+  animation: kb-fade-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kb-enter {
+    animation: none;
+  }
+}
+
+/* Crisp focus ring mapped to root token */
+.kb-focus {
+  outline: none;
+}
+.kb-focus:focus-visible {
+  box-shadow: 0 0 0 2px var(--kb-bg), 0 0 0 3.5px var(--kb-accent);
 }

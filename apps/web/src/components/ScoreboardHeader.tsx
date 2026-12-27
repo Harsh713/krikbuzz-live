@@ -1,7 +1,9 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import type { ConnectionState } from '@/hooks/useMatchSocket';
 import type { BallEvent, MatchSummary, PublicUser } from '@/lib/types';
+import { RollingNumber } from './RollingNumber';
 import { WicketAlertsButton } from './WicketAlertsButton';
 
 interface Props {
@@ -13,66 +15,115 @@ interface Props {
   onLogout: () => void;
 }
 
-export function formatBallBadge(ball: BallEvent): { label: string; className: string } {
+export function getBallBadgeStyle(ball: BallEvent): {
+  label: string;
+  style: CSSProperties;
+} {
   if (ball.isWicket) {
-    return { label: 'W', className: 'bg-rose-500 text-white border-rose-400/50' };
+    return {
+      label: 'W',
+      style: {
+        backgroundColor: 'var(--kb-wicket)',
+        color: '#ffffff',
+        borderColor: 'transparent',
+      },
+    };
   }
   if (ball.extraType === 'wide') {
-    return { label: 'WD', className: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
+    return {
+      label: 'WD',
+      style: {
+        backgroundColor: 'var(--kb-extra-soft)',
+        color: 'var(--kb-extra)',
+        borderColor: 'rgba(217, 119, 6, 0.25)',
+      },
+    };
   }
   if (ball.extraType === 'no_ball') {
-    return { label: 'NB', className: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
+    return {
+      label: 'NB',
+      style: {
+        backgroundColor: 'var(--kb-extra-soft)',
+        color: 'var(--kb-extra)',
+        borderColor: 'rgba(217, 119, 6, 0.25)',
+      },
+    };
   }
   if (ball.extraType === 'bye') {
-    return { label: `${ball.runsExtras}B`, className: 'bg-sky-500/20 text-sky-300 border-sky-500/40' };
+    return {
+      label: `${ball.runsExtras}B`,
+      style: {
+        backgroundColor: 'var(--kb-surface-elevated)',
+        color: 'var(--kb-text-secondary)',
+        borderColor: 'var(--kb-border-strong)',
+      },
+    };
   }
   if (ball.extraType === 'leg_bye') {
-    return { label: `${ball.runsExtras}LB`, className: 'bg-sky-500/20 text-sky-300 border-sky-500/40' };
+    return {
+      label: `${ball.runsExtras}LB`,
+      style: {
+        backgroundColor: 'var(--kb-surface-elevated)',
+        color: 'var(--kb-text-secondary)',
+        borderColor: 'var(--kb-border-strong)',
+      },
+    };
   }
   if (ball.runsBatter === 6) {
-    return { label: '6', className: 'bg-emerald-500 text-slate-950 border-emerald-400/60 font-bold' };
+    return {
+      label: '6',
+      style: {
+        backgroundColor: 'var(--kb-six)',
+        color: 'var(--kb-accent-fg)',
+        borderColor: 'transparent',
+      },
+    };
   }
   if (ball.runsBatter === 4) {
-    return { label: '4', className: 'bg-indigo-500 text-white border-indigo-400/60 font-bold' };
+    return {
+      label: '4',
+      style: {
+        backgroundColor: 'var(--kb-four)',
+        color: '#ffffff',
+        borderColor: 'transparent',
+      },
+    };
   }
   if (ball.runsBatter === 0) {
-    return { label: '•', className: 'bg-slate-800 text-slate-400 border-slate-700' };
+    return {
+      label: '·',
+      style: {
+        backgroundColor: 'transparent',
+        color: 'var(--kb-text-muted)',
+        borderColor: 'var(--kb-border)',
+      },
+    };
   }
   return {
     label: String(ball.runsBatter),
-    className: 'bg-slate-800/90 text-slate-100 border-slate-700',
+    style: {
+      backgroundColor: 'var(--kb-surface-elevated)',
+      color: 'var(--kb-text)',
+      borderColor: 'var(--kb-border)',
+    },
   };
 }
 
-function StatusPill({ state }: { state: ConnectionState }) {
-  const styles: Record<ConnectionState, { dot: string; text: string; label: string }> = {
-    live: {
-      dot: 'bg-emerald-400 animate-pulse',
-      text: 'text-emerald-300 border-emerald-500/30 bg-emerald-500/10',
-      label: 'LIVE',
-    },
-    connecting: {
-      dot: 'bg-amber-400 animate-pulse',
-      text: 'text-amber-300 border-amber-500/30 bg-amber-500/10',
-      label: 'CONNECTING',
-    },
-    reconnecting: {
-      dot: 'bg-amber-400 animate-pulse',
-      text: 'text-amber-300 border-amber-500/30 bg-amber-500/10',
-      label: 'RECONNECTING',
-    },
-    offline: {
-      dot: 'bg-rose-400',
-      text: 'text-rose-300 border-rose-500/30 bg-rose-500/10',
-      label: 'OFFLINE CACHE',
-    },
+function StatusIndicator({ state }: { state: ConnectionState }) {
+  const map: Record<ConnectionState, { color: string; label: string; pulse?: boolean }> = {
+    live: { color: 'var(--kb-accent)', label: 'Live', pulse: true },
+    connecting: { color: 'var(--kb-extra)', label: 'Connecting' },
+    reconnecting: { color: 'var(--kb-extra)', label: 'Reconnecting' },
+    offline: { color: 'var(--kb-wicket)', label: 'Offline' },
   };
-  const s = styles[state];
+  const s = map[state];
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wider ${s.text}`}
-    >
-      <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} aria-hidden="true" />
+    <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--kb-text-secondary)]">
+      <span
+        className={`h-1.5 w-1.5 rounded-full ${s.pulse ? 'animate-pulse' : ''}`}
+        style={{ backgroundColor: s.color }}
+        aria-hidden="true"
+      />
       {s.label}
     </span>
   );
@@ -93,39 +144,51 @@ export function ScoreboardHeader({
       : null;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#060a14]/95 backdrop-blur-md">
-      <div className="mx-auto max-w-2xl px-4 pt-3 pb-3">
-        {/* Top bar */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <span
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-rose-500 to-amber-500 text-xs font-black text-white shadow-lg shadow-rose-500/20"
-              aria-hidden="true"
-            >
-              K
-            </span>
-            <span className="truncate text-sm font-bold tracking-tight text-white">
-              Krikbuzz <span className="text-emerald-400">Live</span>
-            </span>
-            <StatusPill state={connectionState} />
+    <header className="sticky top-0 z-30 border-b border-[var(--kb-border)] bg-[var(--kb-bg)]/92 backdrop-blur-md">
+      <div className="mx-auto max-w-2xl px-4 py-3 lg:max-w-6xl lg:px-6">
+        {/* Top utility row */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex items-center gap-2">
+              <svg
+                viewBox="0 0 24 24"
+                className="h-4 w-4 shrink-0 text-[var(--kb-text)]"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.75" />
+                <path
+                  d="M6.5 6.5c3.5 3.5 7.5 7.5 11 11"
+                  stroke="var(--kb-accent)"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeDasharray="2.5 2.5"
+                />
+              </svg>
+              <span className="text-[13px] font-semibold tracking-tight text-[var(--kb-text)]">
+                Krikbuzz
+              </span>
+            </div>
+            <span className="h-3.5 w-px bg-[var(--kb-border-strong)]" aria-hidden="true" />
+            <StatusIndicator state={connectionState} />
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
             <WicketAlertsButton matchId={match?.id ?? 'demo'} />
             {user ? (
               <div className="flex items-center gap-2">
-                <span className="hidden sm:inline text-xs text-slate-300">
+                <span className="hidden text-xs text-[var(--kb-text-secondary)] sm:inline">
                   {user.name}
                   {user.role === 'admin' && (
-                    <span className="ml-1.5 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-300">
-                      Admin
+                    <span className="ml-1.5 rounded bg-[var(--kb-surface-elevated)] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--kb-extra)]">
+                      admin
                     </span>
                   )}
                 </span>
                 <button
                   type="button"
                   onClick={onLogout}
-                  className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-200 hover:border-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                  className="kb-focus h-8 rounded-[var(--kb-radius-sm)] border border-[var(--kb-border-strong)] px-2.5 text-xs font-medium text-[var(--kb-text-secondary)] transition-colors hover:bg-[var(--kb-surface-hover)] hover:text-[var(--kb-text)]"
                 >
                   Log out
                 </button>
@@ -134,7 +197,7 @@ export function ScoreboardHeader({
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-300"
+                className="kb-focus h-8 rounded-[var(--kb-radius-sm)] bg-[var(--kb-text)] px-3 text-xs font-medium text-[var(--kb-bg)] transition-opacity hover:opacity-90"
               >
                 Sign in
               </button>
@@ -142,82 +205,102 @@ export function ScoreboardHeader({
           </div>
         </div>
 
-        {/* Score hero */}
+        {/* Hero scoreboard row */}
         {match ? (
           <div
-            className="mt-3 flex items-end justify-between gap-3"
+            className="mt-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-t border-[var(--kb-border)] pt-3"
             aria-live="polite"
             aria-atomic="true"
           >
-            <div>
-              <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                {match.teamA} vs {match.teamB} · Inn {match.currentInnings}
-              </p>
-              <div className="mt-0.5 flex items-baseline gap-2.5">
-                <span className="text-lg font-semibold text-slate-200">{match.battingTeam}</span>
-                <span className="text-3xl font-extrabold tracking-tight text-white tabular-nums">
-                  {match.scoreboard.runs}/{match.scoreboard.wickets}
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--kb-text-muted)]">
+                <span>
+                  {match.teamA} vs {match.teamB}
                 </span>
-                <span className="text-sm font-medium text-slate-400 tabular-nums">
-                  ({match.scoreboard.overs} ov)
+                <span>·</span>
+                <span>Inn {match.currentInnings}</span>
+                <span>·</span>
+                <span>{match.oversPerSide} ov</span>
+              </div>
+
+              <div className="mt-1 flex items-baseline gap-3">
+                <span className="text-base font-medium text-[var(--kb-text-secondary)]">
+                  {match.battingTeam}
+                </span>
+                <span className="text-4xl font-semibold leading-none tracking-[-0.04em] text-[var(--kb-text)]">
+                  <RollingNumber value={match.scoreboard.runs} />
+                  <span className="text-[var(--kb-text-muted)]">/</span>
+                  <RollingNumber value={match.scoreboard.wickets} />
+                </span>
+                <span className="font-mono text-sm text-[var(--kb-text-muted)] tabular-nums">
+                  {match.scoreboard.overs}
                 </span>
               </div>
             </div>
 
-            <div className="text-right">
-              <p className="text-[11px] uppercase tracking-wider text-slate-400">Run Rate</p>
-              <p className="text-lg font-bold text-emerald-400 tabular-nums">
-                {match.scoreboard.runRate.toFixed(2)}
-              </p>
-            </div>
-          </div>
-        ) : (
-          <div className="mt-3 h-12 animate-pulse rounded-xl bg-slate-900" aria-label="Loading score" />
-        )}
-
-        {/* Match status + recent 6 balls */}
-        {match && (
-          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-            <div className="text-xs text-slate-300">
-              {match.winner ? (
-                <span className="font-semibold text-amber-300">
-                  {match.winner === 'Tie' ? 'Match tied!' : `${match.winner} won!`}
-                </span>
-              ) : match.status === 'innings_break' ? (
-                <span className="font-semibold text-amber-300">
-                  Innings break · Target {match.targetRuns}
-                </span>
-              ) : runsNeeded !== null ? (
-                <span>
-                  Target <strong className="text-white tabular-nums">{match.targetRuns}</strong> · Need{' '}
-                  <strong className="text-amber-300 tabular-nums">{runsNeeded}</strong> runs
-                </span>
-              ) : (
-                <span className="text-slate-400">
-                  Bowling: <strong className="text-slate-200">{match.bowlingTeam}</strong> · {match.oversPerSide} overs/side
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-1" aria-label="Recent deliveries">
-              {lastSix.length === 0 ? (
-                <span className="text-[11px] text-slate-500">Waiting for first ball...</span>
-              ) : (
-                lastSix.map((ball) => {
-                  const badge = formatBallBadge(ball);
+            {/* Right metrics & recent balls */}
+            <div className="flex flex-wrap items-end gap-5">
+              <div className="flex items-center gap-1" aria-label="Last six deliveries">
+                {lastSix.map((ball) => {
+                  const badge = getBallBadgeStyle(ball);
                   return (
                     <span
                       key={ball.seq}
-                      title={`Over ${ball.overLabel}: ${ball.batter} off ${ball.bowler}`}
-                      className={`inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-md border px-1 text-[11px] font-semibold tabular-nums ${badge.className}`}
+                      title={`${ball.overLabel} — ${ball.bowler} to ${ball.batter}`}
+                      style={badge.style}
+                      className="inline-flex h-6 min-w-[1.5rem] items-center justify-center rounded-[5px] border px-1 font-mono text-[11px] font-medium tabular-nums"
                     >
                       {badge.label}
                     </span>
                   );
-                })
+                })}
+              </div>
+
+              <div className="text-right">
+                <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--kb-text-muted)]">
+                  CRR
+                </p>
+                <p className="font-mono text-sm font-semibold text-[var(--kb-text)] tabular-nums">
+                  {match.scoreboard.runRate.toFixed(2)}
+                </p>
+              </div>
+            </div>
+
+            {/* Compact context line */}
+            <div className="w-full text-xs text-[var(--kb-text-muted)]">
+              {match.winner ? (
+                <span className="font-medium text-[var(--kb-text)]">
+                  {match.winner === 'Tie' ? 'Match tied' : `${match.winner} won`}
+                </span>
+              ) : match.status === 'innings_break' ? (
+                <span>
+                  Innings break · Target{' '}
+                  <strong className="font-mono font-medium text-[var(--kb-text)]">
+                    {match.targetRuns}
+                  </strong>
+                </span>
+              ) : runsNeeded !== null ? (
+                <span>
+                  Target{' '}
+                  <strong className="font-mono font-medium text-[var(--kb-text)]">
+                    {match.targetRuns}
+                  </strong>{' '}
+                  · Need{' '}
+                  <strong className="font-mono font-medium text-[var(--kb-accent)]">
+                    {runsNeeded}
+                  </strong>{' '}
+                  to win
+                </span>
+              ) : (
+                <span>Bowling: {match.bowlingTeam}</span>
               )}
             </div>
           </div>
+        ) : (
+          <div
+            className="mt-3 h-14 animate-pulse rounded-[var(--kb-radius-md)] bg-[var(--kb-surface)]"
+            aria-label="Loading match score"
+          />
         )}
       </div>
     </header>
