@@ -158,3 +158,19 @@ export const inningsSummaries = pgTable(
     uniqueIndex('uq_innings_summary_unique').on(table.matchId, table.cycle, table.innings),
   ],
 );
+
+// 7. Web Push Subscriptions (Bonus B1 — wicket notifications)
+export const pushSubscriptions = pgTable(
+  'push_subscriptions',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    matchId: text('match_id')
+      .notNull()
+      .references(() => matches.id, { onDelete: 'cascade' }),
+    endpoint: text('endpoint').notNull().unique(),
+    p256dh: text('p256dh').notNull(),
+    auth: text('auth').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index('idx_push_match').on(table.matchId)],
+);

@@ -6,6 +6,7 @@ import { authRouter } from './routes/auth.routes.js';
 import { chatRouter } from './routes/chat.routes.js';
 import { matchesRouter } from './routes/matches.routes.js';
 import { predictionsRouter } from './routes/predictions.routes.js';
+import { matchPushRouter, pushConfigRouter } from './routes/push.routes.js';
 import { AppError } from './services/auth.service.js';
 
 export function createApp() {
@@ -62,6 +63,10 @@ export function createApp() {
 
   // AI Q&A, innings summaries, and scorecard routes (M6 + G2)
   app.use('/api/matches/:id', aiRouter);
+
+  // Web Push notifications for wickets (Bonus B1)
+  app.use('/api/push', pushConfigRouter);
+  app.use('/api/matches/:id', matchPushRouter);
 
   // 404 handler
   app.use((_req: Request, res: Response) => {

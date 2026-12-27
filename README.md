@@ -13,6 +13,7 @@ A real-time, mobile-first cricket match centre with AI commentary, zero-hallucin
 - **Good-to-Have & Bonus:**
   - **G1:** Horizontal WS scaling across 2 instances via Redis Pub/Sub + atomic Lua simulator leader lock
   - **G2:** AI innings summary with **3 grounded highlights** at innings end
+  - **B1:** Web Push notifications for wickets (`web-push` + VAPID + Service Worker `push` handler)
   - **B2:** Installable offline PWA (`manifest.webmanifest`, `sw.js`, `localStorage` scorecard cache)
   - **B3:** Voice "Ask the Match" via Web Speech API
 
@@ -29,7 +30,7 @@ A real-time, mobile-first cricket match centre with AI commentary, zero-hallucin
 | **M7** | Responsive mobile UI, states, keyboard & screen-reader basics | ✅ Complete | Next.js 15 + Tailwind v4, `aria-live="polite"`, arrow-key tabs, skeletons/offline/error states |
 | **G1** | Scale WS hub across 2 instances with Redis Pub/Sub | ✅ Complete | Verified locally (`21 ms` A → Redis → B) + Lua leader lock |
 | **G2** | AI innings summary with 3 highlights | ✅ Complete | Generated & broadcast at innings end, Zod-enforced 3 highlights |
-| **B1** | Push notifications for wickets | ⏳ Not built | Planned follow-up |
+| **B1** | Push notifications for wickets | ✅ Complete | `web-push` + VAPID + `push_subscriptions` + header bell toggle + SW `push` handler |
 | **B2** | Offline PWA scorecard | ✅ Complete | `manifest.webmanifest`, `sw.js`, `localStorage` cache |
 | **B3** | Voice "Ask the match" | ✅ Complete | Web Speech API mic input in Ask AI tab |
 

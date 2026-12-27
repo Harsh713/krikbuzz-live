@@ -32,3 +32,9 @@ services:
         sync: false # Optional free tier key
       - key: OPENROUTER_API_KEY
         sync: false # Optional free tier key
+      - key: VAPID_PUBLIC_KEY
+        sync: false # Optional persistent Web Push key (Bonus B1); auto-generated if blank
+      - key: VAPID_PRIVATE_KEY
+        sync: false # Optional persistent Web Push private key (Bonus B1)
+      - key: VAPID_SUBJECT
+        value: mailto:admin@krikbuzz.local

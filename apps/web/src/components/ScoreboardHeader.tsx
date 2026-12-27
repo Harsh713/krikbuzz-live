@@ -2,6 +2,7 @@
 
 import type { ConnectionState } from '@/hooks/useMatchSocket';
 import type { BallEvent, MatchSummary, PublicUser } from '@/lib/types';
+import { WicketAlertsButton } from './WicketAlertsButton';
 
 interface Props {
   match: MatchSummary | null;
@@ -109,7 +110,8 @@ export function ScoreboardHeader({
             <StatusPill state={connectionState} />
           </div>
 
-          <div className="shrink-0">
+          <div className="flex shrink-0 items-center gap-2">
+            <WicketAlertsButton matchId={match?.id ?? 'demo'} />
             {user ? (
               <div className="flex items-center gap-2">
                 <span className="hidden sm:inline text-xs text-slate-300">

@@ -36,6 +36,9 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((v) => v !== 'false'),
+  VAPID_PUBLIC_KEY: z.string().optional().transform((v) => (v && v.trim() !== '' ? v.trim() : undefined)),
+  VAPID_PRIVATE_KEY: z.string().optional().transform((v) => (v && v.trim() !== '' ? v.trim() : undefined)),
+  VAPID_SUBJECT: z.string().default('mailto:admin@krikbuzz.local'),
 });
 
 const parsed = envSchema.safeParse(process.env);

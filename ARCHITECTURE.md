@@ -64,6 +64,7 @@ Schema source: [`apps/api/src/db/schema.ts`](./apps/api/src/db/schema.ts)
 | `predictions` | `user_id`, `cycle`, `innings`, `over_number`, `bucket`, `actual_runs`, `points`, `scored_at`, **`UNIQUE(match_id, cycle, user_id, innings, over_number)`** | Enforces 1 prediction per fan per over & idempotent scoring |
 | `chat_messages` | `id (UUID PK)`, `match_id`, `user_id`, `user_name`, `text`, `created_at` | Stores **only** moderation-approved messages |
 | `innings_summaries` | `match_id`, `cycle`, `innings`, `summary`, `highlights (JSONB[3])`, **`UNIQUE(match_id, cycle, innings)`** | Persists G2 AI innings summaries |
+| `push_subscriptions` | `id (UUID PK)`, `match_id`, `endpoint (UNIQUE)`, `p256dh`, `auth`, `created_at` | Stores Web Push subscriptions for wicket alerts (**B1**) |
 
 ---
 

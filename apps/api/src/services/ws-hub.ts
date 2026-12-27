@@ -6,6 +6,7 @@ import { generateAndPublishInningsSummary } from './ai/summary.service.js';
 import { getBallsSince, getMatchStatus, onBallRecorded } from './match.service.js';
 import { scoreOver } from './predictions.service.js';
 import { pubsub } from './pubsub.js';
+import { notifyWicket } from './push.service.js';
 
 interface BufferedFrame {
   event: WsServerMessage;
@@ -264,6 +265,13 @@ export function attachWebSocketHub(server: HttpServer): void {
         console.error('[commentary] async generation failed:', err instanceof Error ? err.message : err);
       },
     );
+
+    // Bonus B1: Async Web Push notification on wickets (never blocks live feed!)
+    if (result.ball.isWicket) {
+      void notifyWicket(result.ball).catch((err) => {
+        console.error('[push] wicket notification failed:', err instanceof Error ? err.message : err);
+      });
+    }
 
     // G2: Async innings summary with 3 grounded highlights when innings ends
     if (result.inningsEnded !== null) {
