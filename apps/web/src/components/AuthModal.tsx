@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, ApiError } from '@/lib/api';
 import type { PublicUser } from '@/lib/types';
+import { IconClose } from './Icons';
 
 interface Props {
   open: boolean;
@@ -50,7 +51,7 @@ export function AuthModal({ open, onClose, onAuthenticated }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-4 backdrop-blur-sm sm:items-center"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
@@ -58,53 +59,46 @@ export function AuthModal({ open, onClose, onAuthenticated }: Props) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-sm rounded-2xl border border-slate-800 bg-slate-950 p-6 shadow-2xl">
+      <div className="kb-enter w-full max-w-sm rounded-[var(--kb-radius-lg)] border border-[var(--kb-border-strong)] bg-[var(--kb-surface)] p-6 shadow-2xl">
         <div className="flex items-center justify-between">
-          <h2 id="auth-modal-title" className="text-lg font-bold text-white">
-            {mode === 'login' ? 'Welcome back' : 'Join Krikbuzz Live'}
+          <h2 id="auth-modal-title" className="text-base font-semibold tracking-tight text-[var(--kb-text)]">
+            {mode === 'login' ? 'Sign in' : 'Create account'}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close sign in dialog"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-900 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-400"
+            className="kb-focus rounded-[var(--kb-radius-sm)] p-1 text-[var(--kb-text-muted)] transition-colors hover:bg-[var(--kb-surface-hover)] hover:text-[var(--kb-text)]"
           >
-            ✕
+            <IconClose className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-slate-900 p-1">
-          <button
-            type="button"
-            onClick={() => {
-              setMode('login');
-              setError(null);
-            }}
-            className={`rounded-lg py-1.5 text-xs font-semibold transition ${
-              mode === 'login' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            Log In
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode('signup');
-              setError(null);
-            }}
-            className={`rounded-lg py-1.5 text-xs font-semibold transition ${
-              mode === 'signup' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            Sign Up
-          </button>
+        <div className="mt-4 flex border-b border-[var(--kb-border)]">
+          {(['login', 'signup'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => {
+                setMode(m);
+                setError(null);
+              }}
+              className={`kb-focus -mb-px flex-1 border-b-2 pb-2 text-xs font-medium transition-colors ${
+                mode === m
+                  ? 'border-[var(--kb-text)] text-[var(--kb-text)]'
+                  : 'border-transparent text-[var(--kb-text-muted)] hover:text-[var(--kb-text-secondary)]'
+              }`}
+            >
+              {m === 'login' ? 'Log in' : 'Sign up'}
+            </button>
+          ))}
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+        <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
           {mode === 'signup' && (
             <div>
-              <label htmlFor="auth-name" className="block text-xs font-medium text-slate-300">
-                Display Name
+              <label htmlFor="auth-name" className="block text-xs font-medium text-[var(--kb-text-secondary)]">
+                Name
               </label>
               <input
                 id="auth-name"
@@ -112,14 +106,14 @@ export function AuthModal({ open, onClose, onAuthenticated }: Props) {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Aarav"
-                className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+                placeholder="Aarav"
+                className="kb-focus mt-1.5 w-full rounded-[var(--kb-radius-sm)] border border-[var(--kb-border-strong)] bg-[var(--kb-bg)] px-3 py-2 text-sm text-[var(--kb-text)] placeholder-[var(--kb-text-muted)]"
               />
             </div>
           )}
 
           <div>
-            <label htmlFor="auth-email" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="auth-email" className="block text-xs font-medium text-[var(--kb-text-secondary)]">
               Email
             </label>
             <input
@@ -128,13 +122,13 @@ export function AuthModal({ open, onClose, onAuthenticated }: Props) {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="fan@example.com"
-              className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+              placeholder="you@example.com"
+              className="kb-focus mt-1.5 w-full rounded-[var(--kb-radius-sm)] border border-[var(--kb-border-strong)] bg-[var(--kb-bg)] px-3 py-2 text-sm text-[var(--kb-text)] placeholder-[var(--kb-text-muted)]"
             />
           </div>
 
           <div>
-            <label htmlFor="auth-password" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="auth-password" className="block text-xs font-medium text-[var(--kb-text-secondary)]">
               Password
             </label>
             <input
@@ -144,15 +138,15 @@ export function AuthModal({ open, onClose, onAuthenticated }: Props) {
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="At least 6 characters"
-              className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400"
+              placeholder="Minimum 6 characters"
+              className="kb-focus mt-1.5 w-full rounded-[var(--kb-radius-sm)] border border-[var(--kb-border-strong)] bg-[var(--kb-bg)] px-3 py-2 text-sm text-[var(--kb-text)] placeholder-[var(--kb-text-muted)]"
             />
           </div>
 
           {error && (
             <p
               role="alert"
-              className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+              className="rounded-[var(--kb-radius-sm)] border border-[rgba(239,68,68,0.3)] bg-[var(--kb-wicket-soft)] px-3 py-2 text-xs text-[var(--kb-wicket)]"
             >
               {error}
             </p>
@@ -161,13 +155,13 @@ export function AuthModal({ open, onClose, onAuthenticated }: Props) {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-xl bg-emerald-500 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-emerald-300"
+            className="kb-focus w-full rounded-[var(--kb-radius-sm)] bg-[var(--kb-text)] py-2.5 text-sm font-medium text-[var(--kb-bg)] transition-opacity hover:opacity-90 disabled:opacity-45"
           >
             {submitting
-              ? 'Please wait...'
+              ? 'Please wait…'
               : mode === 'login'
-                ? 'Log In'
-                : 'Create Fan Account'}
+                ? 'Continue'
+                : 'Create account'}
           </button>
         </form>
       </div>

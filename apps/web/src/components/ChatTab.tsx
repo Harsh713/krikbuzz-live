@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError } from '@/lib/api';
 import type { ChatMessage, PublicUser } from '@/lib/types';
+import { IconArrowUp } from './Icons';
 
 interface Props {
   matchId: string;
@@ -39,11 +40,11 @@ export function ChatTab({ matchId, messages, user, token, onOpenAuth }: Props) {
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.status === 422) {
-          setError({ kind: 'mod', text: `Blocked by moderation: ${err.message}` });
+          setError({ kind: 'mod', text: `Blocked: ${err.message}` });
         } else if (err.status === 429) {
           setError({
             kind: 'rate',
-            text: `Slow down! Max 5 messages per 10s. Try again in ${err.retryAfterSeconds ?? 5}s.`,
+            text: `Rate limit reached. Try again in ${err.retryAfterSeconds ?? 5}s.`,
           });
         } else {
           setError({ kind: 'err', text: err.message });
@@ -57,47 +58,45 @@ export function ChatTab({ matchId, messages, user, token, onOpenAuth }: Props) {
   }
 
   return (
-    <section className="flex flex-col rounded-2xl border border-slate-800 bg-slate-900/70">
-      <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
-        <div>
-          <h2 className="text-sm font-bold text-white">Fan Chat</h2>
-          <p className="text-[11px] text-slate-400">
-            AI moderated · Max 5 messages / 10 seconds
-          </p>
-        </div>
-        <span className="text-[11px] text-slate-500 tabular-nums">{messages.length} msgs</span>
+    <section className="flex flex-col overflow-hidden rounded-[var(--kb-radius-md)] border border-[var(--kb-border)] bg-[var(--kb-surface)]">
+      <div className="flex items-center justify-between border-b border-[var(--kb-border)] px-4 py-2.5">
+        <h2 className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--kb-text-muted)]">
+          Fan chat
+        </h2>
+        <span className="font-mono text-[10px] text-[var(--kb-text-muted)]">
+          Moderated · 5 / 10s
+        </span>
       </div>
 
       <div
-        className="max-h-[46vh] min-h-[240px] space-y-2.5 overflow-y-auto px-4 py-3"
+        className="max-h-[46vh] min-h-[260px] space-y-3 overflow-y-auto px-4 py-3.5"
         aria-live="polite"
       >
         {messages.length === 0 ? (
-          <p className="py-10 text-center text-xs text-slate-500">
-            No messages yet. Start the stadium roar!
+          <p className="py-12 text-center text-xs text-[var(--kb-text-muted)]">
+            No messages yet.
           </p>
         ) : (
           messages.map((m) => {
             const isMine = m.userId === user?.id;
             return (
-              <div
-                key={m.id}
-                className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}
-              >
-                <span className="mb-0.5 text-[10px] font-medium text-slate-500">
-                  {isMine ? 'You' : m.userName} ·{' '}
-                  {new Date(m.createdAt).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </span>
-                <p
-                  className={`max-w-[85%] break-words rounded-2xl px-3.5 py-2 text-sm ${
-                    isMine
-                      ? 'bg-emerald-500/20 text-emerald-50 border border-emerald-500/30'
-                      : 'bg-slate-800/90 text-slate-100 border border-slate-700/60'
-                  }`}
-                >
+              <div key={m.id} className="kb-enter text-[13px]">
+                <div className="flex items-baseline gap-2">
+                  <span
+                    className={`text-xs font-medium ${
+                      isMine ? 'text-[var(--kb-accent)]' : 'text-[var(--kb-text-secondary)]'
+                    }`}
+                  >
+                    {isMine ? 'You' : m.userName}
+                  </span>
+                  <span className="font-mono text-[10px] text-[var(--kb-text-muted)] tabular-nums">
+                    {new Date(m.createdAt).toLocaleTimeString([], {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </span>
+                </div>
+                <p className="mt-0.5 break-words leading-snug text-[var(--kb-text)]">
                   {m.text}
                 </p>
               </div>
@@ -110,36 +109,43 @@ export function ChatTab({ matchId, messages, user, token, onOpenAuth }: Props) {
       {error && (
         <div
           role="alert"
-          className={`mx-4 mb-2 rounded-xl border px-3 py-2 text-xs ${
-            error.kind === 'mod'
-              ? 'border-rose-500/40 bg-rose-500/10 text-rose-300'
-              : 'border-amber-500/40 bg-amber-500/10 text-amber-300'
-          }`}
+          className="mx-3 mb-2 rounded-[var(--kb-radius-sm)] border px-3 py-2 text-xs"
+          style={{
+            borderColor:
+              error.kind === 'mod' ? 'rgba(239, 68, 68, 0.3)' : 'rgba(217, 119, 6, 0.3)',
+            backgroundColor:
+              error.kind === 'mod' ? 'var(--kb-wicket-soft)' : 'var(--kb-extra-soft)',
+            color: error.kind === 'mod' ? 'var(--kb-wicket)' : 'var(--kb-extra)',
+          }}
         >
           {error.text}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="flex gap-2 border-t border-slate-800 p-3">
+      {/* 21st.dev-inspired embedded prompt bar */}
+      <form onSubmit={handleSubmit} className="border-t border-[var(--kb-border)] p-3">
         <label htmlFor="chat-input" className="sr-only">
-          Send a message to fan chat
+          Message fan chat
         </label>
-        <input
-          id="chat-input"
-          type="text"
-          maxLength={280}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder={user ? 'Cheer your team...' : 'Sign in to join fan chat...'}
-          className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400"
-        />
-        <button
-          type="submit"
-          disabled={sending || (Boolean(user) && text.trim().length === 0)}
-          className="shrink-0 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-emerald-300"
-        >
-          {user ? (sending ? '...' : 'Send') : 'Sign in'}
-        </button>
+        <div className="flex items-center gap-2 rounded-[var(--kb-radius-md)] border border-[var(--kb-border-strong)] bg-[var(--kb-bg)] px-2.5 py-1.5 focus-within:border-[var(--kb-accent)]">
+          <input
+            id="chat-input"
+            type="text"
+            maxLength={280}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={user ? 'Write a message…' : 'Sign in to chat…'}
+            className="min-w-0 flex-1 bg-transparent px-1 py-1 text-sm text-[var(--kb-text)] placeholder-[var(--kb-text-muted)] focus:outline-none"
+          />
+          <button
+            type="submit"
+            disabled={sending || (Boolean(user) && text.trim().length === 0)}
+            aria-label={user ? 'Send message' : 'Sign in to send'}
+            className="kb-focus inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--kb-radius-sm)] bg-[var(--kb-text)] text-[var(--kb-bg)] transition-opacity hover:opacity-90 disabled:opacity-30"
+          >
+            <IconArrowUp className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </form>
     </section>
   );

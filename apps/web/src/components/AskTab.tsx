@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { api, ApiError } from '@/lib/api';
 import type { AskResponse } from '@/lib/types';
+import { IconArrowUp, IconMic, IconStop } from './Icons';
 
 interface Props {
   matchId: string;
@@ -17,12 +18,12 @@ interface QaTurn {
 }
 
 const SUGGESTIONS = [
-  'Who is the top scorer?',
-  'Who is the top wicket taker?',
-  'What is the current run rate?',
-  'How many extras so far?',
-  'What happened on the last ball?',
-  'What is the weather in Mumbai?',
+  'Top scorer?',
+  'Top wicket taker?',
+  'Current run rate?',
+  'Extras so far?',
+  'Last ball?',
+  'Weather in Mumbai?',
 ];
 
 interface SpeechRecognitionResultEvent {
@@ -76,7 +77,7 @@ export function AskTab({ matchId, token }: Props) {
           t.id === id
             ? {
                 ...t,
-                error: err instanceof ApiError ? err.message : 'Unable to ask right now.',
+                error: err instanceof ApiError ? err.message : 'Unable to answer right now.',
               }
             : t,
         ),
@@ -106,7 +107,7 @@ export function AskTab({ matchId, token }: Props) {
   function handleVoiceToggle() {
     setVoiceNote(null);
     if (listening) {
-      // Stop recording — onend will submit the completed transcript once!
+      // Stop listening — onend sends the final transcript exactly once
       recRef.current?.stop();
       return;
     }
@@ -117,7 +118,7 @@ export function AskTab({ matchId, token }: Props) {
     };
     const Ctor = win.SpeechRecognition ?? win.webkitSpeechRecognition;
     if (!Ctor) {
-      setVoiceNote('Voice input is not supported in this browser. Try Chrome or Edge.');
+      setVoiceNote('Voice input is supported in Chrome and Edge.');
       return;
     }
 
@@ -131,7 +132,6 @@ export function AskTab({ matchId, token }: Props) {
       submittedRef.current = false;
 
       rec.onresult = (event) => {
-        // Combine all recognized segments into the input box WITHOUT calling the API mid-sentence!
         let combined = '';
         for (let i = 0; i < event.results.length; i++) {
           const piece = event.results[i]?.[0]?.transcript ?? '';
@@ -145,7 +145,7 @@ export function AskTab({ matchId, token }: Props) {
       rec.onerror = () => {
         transcriptRef.current = '';
         submittedRef.current = true;
-        setVoiceNote('Could not capture voice input. Check microphone permissions.');
+        setVoiceNote('Microphone access denied or unavailable.');
         setListening(false);
       };
 
@@ -155,84 +155,70 @@ export function AskTab({ matchId, token }: Props) {
 
       recRef.current = rec;
       setListening(true);
-      setVoiceNote('Listening... speak your question, then pause or tap Stop.');
+      setVoiceNote('Listening… pause or tap stop to send.');
       rec.start();
     } catch {
-      setVoiceNote('Could not start voice recognition.');
+      setVoiceNote('Could not start voice input.');
       setListening(false);
     }
   }
 
   return (
-    <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <h2 className="text-sm font-bold text-white">Ask the Match</h2>
-          <p className="mt-0.5 text-xs text-slate-400">
-            Grounded strictly in stored ball-by-ball stats · Never invents numbers
-          </p>
-        </div>
-        <span className="shrink-0 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase text-emerald-300">
-          Verified Stats
+    <section className="flex flex-col overflow-hidden rounded-[var(--kb-radius-md)] border border-[var(--kb-border)] bg-[var(--kb-surface)]">
+      <div className="flex items-center justify-between border-b border-[var(--kb-border)] px-4 py-2.5">
+        <h2 className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--kb-text-muted)]">
+          Ask the match
+        </h2>
+        <span className="font-mono text-[10px] text-[var(--kb-text-muted)]">
+          Match stats only
         </span>
       </div>
 
-      {/* Suggestion chips */}
-      <div className="mt-3 flex flex-wrap gap-1.5">
+      {/* Subtle suggestion row */}
+      <div className="flex flex-wrap gap-1.5 border-b border-[var(--kb-border)] px-4 py-2.5">
         {SUGGESTIONS.map((s) => (
           <button
             key={s}
             type="button"
             disabled={asking}
             onClick={() => void submitQuestion(s)}
-            className="rounded-full border border-slate-700 bg-slate-950 px-2.5 py-1 text-[11px] text-slate-300 transition hover:border-emerald-400 hover:text-emerald-200 disabled:opacity-50"
+            className="kb-focus rounded-full border border-[var(--kb-border)] bg-[var(--kb-bg)] px-2.5 py-1 text-[11px] text-[var(--kb-text-secondary)] transition-colors hover:border-[var(--kb-border-strong)] hover:text-[var(--kb-text)] disabled:opacity-45"
           >
             {s}
           </button>
         ))}
       </div>
 
-      {/* Conversation turns */}
-      <div className="mt-4 space-y-3" aria-live="polite">
+      {/* Q&A thread */}
+      <div
+        className="max-h-[42vh] min-h-[200px] space-y-4 overflow-y-auto px-4 py-4"
+        aria-live="polite"
+      >
         {turns.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-slate-800 bg-slate-950/40 p-6 text-center text-xs text-slate-500">
-            Tap a suggestion or ask by typing or voice.
+          <p className="py-8 text-center text-xs text-[var(--kb-text-muted)]">
+            Ask anything about the live match by typing or voice.
           </p>
         ) : (
           turns.map((turn) => (
-            <div key={turn.id} className="space-y-1.5">
-              <p className="text-right text-xs font-medium text-emerald-200">
-                <span className="inline-block rounded-2xl bg-emerald-500/15 border border-emerald-500/25 px-3 py-1.5">
-                  {turn.question}
-                </span>
+            <div key={turn.id} className="kb-enter space-y-1.5">
+              <p className="text-xs font-medium text-[var(--kb-text-secondary)]">
+                {turn.question}
               </p>
 
               {turn.error ? (
-                <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
-                  {turn.error}
-                </p>
+                <p className="text-xs text-[var(--kb-wicket)]">{turn.error}</p>
               ) : turn.response ? (
-                <div className="rounded-2xl border border-slate-800 bg-slate-950/80 px-3.5 py-2.5">
-                  <p className="text-sm leading-relaxed text-slate-100">
+                <div className="border-l-2 pl-3" style={{ borderColor: turn.response.refused ? 'var(--kb-extra)' : 'var(--kb-accent)' }}>
+                  <p className="text-[13.5px] leading-relaxed text-[var(--kb-text)]">
                     {turn.response.answer}
                   </p>
-                  <div className="mt-1.5 flex items-center gap-2 text-[10px]">
-                    {turn.response.refused ? (
-                      <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-semibold uppercase text-amber-300">
-                        Out of scope · Refused
-                      </span>
-                    ) : (
-                      <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-semibold uppercase text-emerald-300">
-                        Grounded in DB
-                      </span>
-                    )}
-                    {turn.response.cached && (
-                      <span className="text-slate-500">Cached for current ball</span>
-                    )}
-                  </div>
+                  <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-[var(--kb-text-muted)]">
+                    {turn.response.refused ? 'Out of scope' : 'From match data'}
+                    {turn.response.cached ? ' · Cached' : ''}
+                  </p>
                 </div>
               ) : (
-                <p className="text-xs italic text-slate-500">Checking stored match data...</p>
+                <p className="text-xs text-[var(--kb-text-muted)]">Checking match data…</p>
               )}
             </div>
           ))
@@ -240,45 +226,49 @@ export function AskTab({ matchId, token }: Props) {
       </div>
 
       {voiceNote && (
-        <p className="mt-3 text-xs text-amber-300" role="status">
+        <p className="px-4 pb-2 font-mono text-[11px] text-[var(--kb-text-secondary)]" role="status">
           {voiceNote}
         </p>
       )}
 
-      {/* Input + Voice Mic (Bonus B3) */}
-      <form onSubmit={handleFormSubmit} className="mt-4 flex gap-2">
+      {/* Embedded 21st.dev-inspired prompt + mic + send bar */}
+      <form onSubmit={handleFormSubmit} className="border-t border-[var(--kb-border)] p-3">
         <label htmlFor="ask-input" className="sr-only">
           Ask a question about the match
         </label>
-        <input
-          id="ask-input"
-          type="text"
-          maxLength={300}
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-          placeholder="Ask about score, stats, overs..."
-          className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-400"
-        />
-        <button
-          type="button"
-          onClick={handleVoiceToggle}
-          aria-label={listening ? 'Stop voice input' : 'Ask using voice'}
-          title={listening ? 'Listening... tap to stop' : 'Voice Ask (Bonus B3)'}
-          className={`shrink-0 rounded-xl border px-3 py-2 text-sm transition focus:outline-none focus:ring-2 focus:ring-emerald-400 ${
-            listening
-              ? 'border-rose-400 bg-rose-500/20 text-rose-200 animate-pulse'
-              : 'border-slate-700 bg-slate-950 text-slate-200 hover:border-emerald-400'
-          }`}
-        >
-          {listening ? '⏹' : '🎤'}
-        </button>
-        <button
-          type="submit"
-          disabled={asking || question.trim().length < 2}
-          className="shrink-0 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-emerald-300"
-        >
-          Ask
-        </button>
+        <div className="flex items-center gap-1.5 rounded-[var(--kb-radius-md)] border border-[var(--kb-border-strong)] bg-[var(--kb-bg)] px-2.5 py-1.5 focus-within:border-[var(--kb-accent)]">
+          <input
+            id="ask-input"
+            type="text"
+            maxLength={300}
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            placeholder="Ask about score, wickets, overs…"
+            className="min-w-0 flex-1 bg-transparent px-1 py-1 text-sm text-[var(--kb-text)] placeholder-[var(--kb-text-muted)] focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={handleVoiceToggle}
+            aria-label={listening ? 'Stop voice input' : 'Ask by voice'}
+            title={listening ? 'Stop listening' : 'Voice input'}
+            className="kb-focus inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--kb-radius-sm)] border transition-colors"
+            style={{
+              borderColor: listening ? 'rgba(239, 68, 68, 0.45)' : 'var(--kb-border)',
+              backgroundColor: listening ? 'var(--kb-wicket-soft)' : 'transparent',
+              color: listening ? 'var(--kb-wicket)' : 'var(--kb-text-secondary)',
+            }}
+          >
+            {listening ? <IconStop className="h-3 w-3" /> : <IconMic className="h-3.5 w-3.5" />}
+          </button>
+          <button
+            type="submit"
+            disabled={asking || question.trim().length < 2}
+            aria-label="Send question"
+            className="kb-focus inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--kb-radius-sm)] bg-[var(--kb-text)] text-[var(--kb-bg)] transition-opacity hover:opacity-90 disabled:opacity-30"
+          >
+            <IconArrowUp className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </form>
     </section>
   );

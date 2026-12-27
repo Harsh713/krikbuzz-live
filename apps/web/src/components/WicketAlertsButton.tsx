@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { API_URL, DEFAULT_MATCH_ID } from '@/lib/config';
+import { IconBell, IconBellOff } from './Icons';
 
 function urlBase64ToUint8Array(base64String: string): ArrayBuffer {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -40,7 +41,7 @@ export function WicketAlertsButton({ matchId = DEFAULT_MATCH_ID }: { matchId?: s
 
   useEffect(() => {
     if (!note) return;
-    const t = setTimeout(() => setNote(null), 4000);
+    const t = setTimeout(() => setNote(null), 3800);
     return () => clearTimeout(t);
   }, [note]);
 
@@ -67,13 +68,13 @@ export function WicketAlertsButton({ matchId = DEFAULT_MATCH_ID }: { matchId?: s
           await existing.unsubscribe();
         }
         setSubscribed(false);
-        setNote('Wicket alerts turned off.');
+        setNote('Wicket alerts off');
         return;
       }
 
       const permission = await Notification.requestPermission();
       if (permission !== 'granted') {
-        setNote('Allow notifications in browser settings to receive wicket alerts.');
+        setNote('Enable notifications in browser settings to receive wicket alerts.');
         return;
       }
 
@@ -90,17 +91,14 @@ export function WicketAlertsButton({ matchId = DEFAULT_MATCH_ID }: { matchId?: s
       const saveRes = await fetch(`${API_URL}/api/matches/${matchId}/push/subscribe`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          endpoint: subJson.endpoint,
-          keys: subJson.keys,
-        }),
+        body: JSON.stringify({ endpoint: subJson.endpoint, keys: subJson.keys }),
       });
       if (!saveRes.ok) throw new Error('Failed to save push subscription');
 
       setSubscribed(true);
-      setNote('Wicket alerts enabled! You will be notified on every wicket.');
+      setNote('Wicket alerts on');
     } catch {
-      setNote('Could not enable wicket alerts right now.');
+      setNote('Could not enable alerts right now.');
     } finally {
       setBusy(false);
     }
@@ -115,22 +113,23 @@ export function WicketAlertsButton({ matchId = DEFAULT_MATCH_ID }: { matchId?: s
         disabled={busy}
         onClick={() => void toggleAlerts()}
         aria-pressed={subscribed}
-        aria-label={subscribed ? 'Disable wicket push notifications' : 'Enable wicket push notifications'}
-        title={subscribed ? 'Wicket alerts ON (tap to disable)' : 'Get push alerts on wickets'}
-        className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-medium transition focus:outline-none focus:ring-2 focus:ring-emerald-400 disabled:opacity-50 ${
-          subscribed
-            ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
-            : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500'
-        }`}
+        aria-label={subscribed ? 'Disable wicket push alerts' : 'Enable wicket push alerts'}
+        title={subscribed ? 'Wicket alerts on' : 'Notify on wickets'}
+        className="kb-focus inline-flex h-8 items-center gap-1.5 rounded-[var(--kb-radius-sm)] border px-2.5 text-xs font-medium transition-colors disabled:opacity-45"
+        style={{
+          borderColor: subscribed ? 'rgba(16, 185, 129, 0.35)' : 'var(--kb-border-strong)',
+          backgroundColor: subscribed ? 'var(--kb-accent-soft)' : 'transparent',
+          color: subscribed ? 'var(--kb-accent)' : 'var(--kb-text-secondary)',
+        }}
       >
-        <span aria-hidden="true">{subscribed ? '🔔' : '🔕'}</span>
-        <span className="hidden sm:inline">{subscribed ? 'Alerts On' : 'Wickets'}</span>
+        {subscribed ? <IconBell className="h-3.5 w-3.5" /> : <IconBellOff className="h-3.5 w-3.5" />}
+        <span className="hidden sm:inline">{subscribed ? 'Alerts' : 'Alerts'}</span>
       </button>
 
       {note && (
         <div
           role="status"
-          className="absolute right-0 top-9 z-40 w-56 rounded-xl border border-slate-700 bg-slate-950/95 px-3 py-2 text-[11px] text-slate-200 shadow-xl"
+          className="kb-enter absolute right-0 top-10 z-40 whitespace-nowrap rounded-[var(--kb-radius-sm)] border border-[var(--kb-border-strong)] bg-[var(--kb-surface-elevated)] px-3 py-1.5 text-[11px] text-[var(--kb-text)] shadow-xl"
         >
           {note}
         </div>
