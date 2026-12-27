@@ -39,6 +39,9 @@
   --kb-radius-sm: 6px;
   --kb-radius-md: 10px;
   --kb-radius-lg: 14px;
+
+  /* VoiceBar dither dot lattice */
+  --kb-dither-dot: rgba(255, 255, 255, 0.085);
 }
 
 /* Crisp editorial light mode (ESPNcricinfo / Linear light inspired) */
@@ -70,6 +73,8 @@
   --kb-wicket-soft: rgba(220, 38, 38, 0.09);
   --kb-extra: #b45309;
   --kb-extra-soft: rgba(180, 83, 9, 0.1);
+
+  --kb-dither-dot: rgba(9, 9, 11, 0.08);
 }
 
 @theme inline {
@@ -108,12 +113,37 @@ body {
   animation: kb-fade-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Hairline UI-inspired dither dot lattice for active VoiceBar */
+.kb-dither {
+  background-image: radial-gradient(var(--kb-dither-dot) 1px, transparent 1px);
+  background-size: 7px 7px;
+}
+
+@keyframes kb-word-condense {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+.kb-word-in {
+  display: inline-block;
+  animation: kb-word-condense 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html,
   body {
     transition: none;
   }
-  .kb-enter {
+  .kb-enter,
+  .kb-word-in {
     animation: none;
   }
 }
