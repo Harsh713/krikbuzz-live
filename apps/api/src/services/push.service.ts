@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm';
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 import type { BallEvent } from '@krikbuzz/shared';
 import { env } from '../config/env.js';
 import { db } from '../db/index.js';
