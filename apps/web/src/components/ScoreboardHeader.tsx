@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react';
 import type { ConnectionState } from '@/hooks/useMatchSocket';
 import type { BallEvent, MatchSummary, PublicUser } from '@/lib/types';
 import { RollingNumber } from './RollingNumber';
+import { ThemeToggle } from './ThemeToggle';
 import { WicketAlertsButton } from './WicketAlertsButton';
 
 interface Props {
@@ -173,7 +174,8 @@ export function ScoreboardHeader({
             <StatusIndicator state={connectionState} />
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <ThemeToggle />
             <WicketAlertsButton matchId={match?.id ?? 'demo'} />
             {user ? (
               <div className="flex items-center gap-2">

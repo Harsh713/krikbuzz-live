@@ -186,7 +186,7 @@ export function MatchCentre() {
       </div>
 
       {/* Mobile single-column layout (< 1024px) */}
-      <div className="mx-auto max-w-2xl px-4 pt-4 pb-12 lg:hidden">
+      <div className="mx-auto max-w-2xl px-4 pt-4 pb-[max(3rem,env(safe-area-inset-bottom))] lg:hidden">
         <UnderlineTabBar
           tabs={MOBILE_TABS}
           active={mobileTab}

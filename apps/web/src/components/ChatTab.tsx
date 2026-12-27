@@ -135,7 +135,7 @@ export function ChatTab({ matchId, messages, user, token, onOpenAuth }: Props) {
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder={user ? 'Write a message…' : 'Sign in to chat…'}
-            className="min-w-0 flex-1 bg-transparent px-1 py-1 text-sm text-[var(--kb-text)] placeholder-[var(--kb-text-muted)] focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent px-1 py-1 text-base text-[var(--kb-text)] placeholder-[var(--kb-text-muted)] focus:outline-none sm:text-sm"
           />
           <button
             type="submit"

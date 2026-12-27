@@ -107,7 +107,7 @@ export function AuthModal({ open, onClose, onAuthenticated }: Props) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Aarav"
-                className="kb-focus mt-1.5 w-full rounded-[var(--kb-radius-sm)] border border-[var(--kb-border-strong)] bg-[var(--kb-bg)] px-3 py-2 text-sm text-[var(--kb-text)] placeholder-[var(--kb-text-muted)]"
+                className="kb-focus mt-1.5 w-full rounded-[var(--kb-radius-sm)] border border-[var(--kb-border-strong)] bg-[var(--kb-bg)] px-3 py-2 text-base text-[var(--kb-text)] placeholder-[var(--kb-text-muted)] sm:text-sm"
               />
             </div>
           )}
@@ -123,7 +123,7 @@ export function AuthModal({ open, onClose, onAuthenticated }: Props) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="kb-focus mt-1.5 w-full rounded-[var(--kb-radius-sm)] border border-[var(--kb-border-strong)] bg-[var(--kb-bg)] px-3 py-2 text-sm text-[var(--kb-text)] placeholder-[var(--kb-text-muted)]"
+              className="kb-focus mt-1.5 w-full rounded-[var(--kb-radius-sm)] border border-[var(--kb-border-strong)] bg-[var(--kb-bg)] px-3 py-2 text-base text-[var(--kb-text)] placeholder-[var(--kb-text-muted)] sm:text-sm"
             />
           </div>
 
@@ -139,7 +139,7 @@ export function AuthModal({ open, onClose, onAuthenticated }: Props) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimum 6 characters"
-              className="kb-focus mt-1.5 w-full rounded-[var(--kb-radius-sm)] border border-[var(--kb-border-strong)] bg-[var(--kb-bg)] px-3 py-2 text-sm text-[var(--kb-text)] placeholder-[var(--kb-text-muted)]"
+              className="kb-focus mt-1.5 w-full rounded-[var(--kb-radius-sm)] border border-[var(--kb-border-strong)] bg-[var(--kb-bg)] px-3 py-2 text-base text-[var(--kb-text)] placeholder-[var(--kb-text-muted)] sm:text-sm"
             />
           </div>
 

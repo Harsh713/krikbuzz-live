@@ -1,9 +1,10 @@
 @import "tailwindcss";
 
-:root {
+:root,
+[data-theme="dark"] {
   color-scheme: dark;
 
-  /* Hallmark root tokens — pure neutral obsidian, zero blue-slate glow */
+  /* Hallmark root tokens — pure neutral obsidian */
   --kb-bg: #0a0a0b;
   --kb-surface: #111113;
   --kb-surface-elevated: #18181b;
@@ -25,12 +26,12 @@
   --kb-accent-fg: #04140e;
 
   /* Semantic tokens — reserved strictly for ball outcomes & form alerts */
-  --kb-four: #3b82f6;
-  --kb-four-soft: rgba(59, 130, 246, 0.14);
+  --kb-four: #2563eb;
+  --kb-four-soft: rgba(37, 99, 235, 0.14);
   --kb-six: #10b981;
   --kb-six-soft: rgba(16, 185, 129, 0.16);
   --kb-wicket: #ef4444;
-  --kb-wicket-soft: rgba(239, 68, 68, 0.16);
+  --kb-wicket-soft: rgba(239, 68, 68, 0.14);
   --kb-extra: #d97706;
   --kb-extra-soft: rgba(217, 119, 6, 0.14);
 
@@ -38,6 +39,37 @@
   --kb-radius-sm: 6px;
   --kb-radius-md: 10px;
   --kb-radius-lg: 14px;
+}
+
+/* Crisp editorial light mode (ESPNcricinfo / Linear light inspired) */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --kb-bg: #fafafa;
+  --kb-surface: #ffffff;
+  --kb-surface-elevated: #f4f4f5;
+  --kb-surface-hover: #ededf0;
+
+  --kb-border: rgba(9, 9, 11, 0.09);
+  --kb-border-strong: rgba(9, 9, 11, 0.16);
+
+  --kb-text: #09090b;
+  --kb-text-secondary: #52525b;
+  --kb-text-muted: #71717a;
+
+  --kb-accent: #059669;
+  --kb-accent-hover: #047857;
+  --kb-accent-soft: rgba(5, 150, 105, 0.1);
+  --kb-accent-fg: #ffffff;
+
+  --kb-four: #2563eb;
+  --kb-four-soft: rgba(37, 99, 235, 0.1);
+  --kb-six: #059669;
+  --kb-six-soft: rgba(5, 150, 105, 0.12);
+  --kb-wicket: #dc2626;
+  --kb-wicket-soft: rgba(220, 38, 38, 0.09);
+  --kb-extra: #b45309;
+  --kb-extra-soft: rgba(180, 83, 9, 0.1);
 }
 
 @theme inline {
@@ -52,12 +84,13 @@ body {
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 /* Subtle custom scrollbars for chat & tables */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  scrollbar-color: var(--kb-border-strong) transparent;
 }
 
 @keyframes kb-fade-in {
@@ -76,6 +109,10 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    transition: none;
+  }
   .kb-enter {
     animation: none;
   }
